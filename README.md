@@ -6,7 +6,7 @@ Short on time? Read the [one-page summary](one-pager.md).
 
 ## Executive summary
 
-- **The problem.** With one-second segments, a live video playlist is replaced every second, and every player reloads it. HLS recommends caching it for half the Target Duration, which is 500 ms here. HTTP cannot state that: `max-age=0` allows no fresh reuse and `max-age=1` allows twice the intended time.
+- **The problem.** HLS recommends caching a live video playlist for [half the Target Duration](https://datatracker.ietf.org/doc/html/draft-pantos-hls-rfc8216bis-22#appendix-B.1). The HLS default target is six seconds, but live sport commonly uses two seconds, and some services, such as horse racing, use one. With one-second segments the playlist is replaced every second, every player reloads it, and half the target is 500 ms. HTTP cannot state that: `max-age=0` allows no fresh reuse and `max-age=1` allows twice the intended time.
 - **Why.** HTTP counts cache lifetimes in whole seconds. That unit was set in January 1997 and has not changed in almost 30 years. One host in our tests answered 25,000 to 44,000 requests from cache in that second.
 - **Who it affects.** Live streaming, which we measured. Busy sites whose data changes within a second, such as shopping during a sale and trading, are likely cases that we have not measured.
 - **Age between caches.** A cache also has to count the time a response spent upstream. HTTP does this already, but `Age` carries whole seconds, so the fraction is lost at each hop.
@@ -21,6 +21,8 @@ Short on time? Read the [one-page summary](one-pager.md).
 | Document | What it is |
 |---|---|
 | [draft-seddon-httpbis-subsecond-freshness.md](draft-seddon-httpbis-subsecond-freshness.md) | The Internet-Draft source |
+| [one-pager.md](one-pager.md) | One-page summary for operators and CDN engineers |
+| [format-authors.md](format-authors.md) | Short note for authors of streaming formats such as HLS and DASH |
 | [explainer.md](explainer.md) | Deployment examples, alternatives, the implementation survey and background |
 | [measurements.md](measurements.md) | Practical tests through five nginx caches and with simulated HLS players, with results |
 | [precedents.md](precedents.md) | Other systems that moved to finer time resolution, with sources |

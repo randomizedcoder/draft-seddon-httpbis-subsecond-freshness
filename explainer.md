@@ -2,6 +2,8 @@
 
 Dave Seddon · Discussion proposal for the HTTP Working Group · [Internet-Draft source](draft-seddon-httpbis-subsecond-freshness.md)
 
+Short on time? Read the [one-page summary](one-pager.md).
+
 ## Summary
 
 - **Problem.** HTTP expresses freshness and age in whole seconds. An origin can choose immediate staleness or a full second, with nothing in between.

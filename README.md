@@ -2,6 +2,8 @@
 
 This is the working area for the individual Internet-Draft, "Millisecond Resolution for HTTP Durations".
 
+Short on time? Read the [one-page summary](one-pager.md).
+
 ## Executive summary
 
 - **The problem.** With one-second segments, a live video playlist is replaced every second, and every player reloads it. HLS recommends caching it for half the Target Duration, which is 500 ms here. HTTP cannot state that: `max-age=0` allows no fresh reuse and `max-age=1` allows twice the intended time.

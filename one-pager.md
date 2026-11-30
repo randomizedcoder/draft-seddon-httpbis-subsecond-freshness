@@ -6,9 +6,11 @@ Dave Seddon · A proposal for the HTTP Working Group · [Internet-Draft](draft-s
 
 ## Live video needs a lifetime HTTP cannot express
 
-- With one-second segments, a live playlist changes every second and every player reloads it.
-- HLS recommends caching that playlist for half the Target Duration: **500 ms**.
+- HLS recommends caching a live playlist for [half the Target Duration](https://datatracker.ietf.org/doc/html/draft-pantos-hls-rfc8216bis-22#appendix-B.1).
+- The HLS default target is six seconds. Live sport commonly uses two seconds, and some services, such as horse racing, use one.
+- **One-second target:** half is **500 ms**, and every player reloads the playlist every second.
 - HTTP gives you two choices. `max-age=0` allows no fresh reuse, so the load reaches your origin. `max-age=1` allows twice the intended time, so viewers fall behind.
+- **Two-second target:** half is one second, which HTTP can state. But `Age` is whole seconds too, so a cache cannot tell the next cache how much of that second is already used.
 - Stale-while-revalidate has the same limit: its smallest window above zero is one second.
 
 ## You add two directives

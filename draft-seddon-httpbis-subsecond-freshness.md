@@ -190,7 +190,9 @@ directives.
 Live video playlists are an example {{RFC8216}}. The draft second edition
 of HTTP Live Streaming recommends that successful responses to non-blocking playlist
 requests be cached for half the Target Duration
-{{I-D.pantos-hls-rfc8216bis}}. With a Target Duration of one second, that
+{{I-D.pantos-hls-rfc8216bis}}. That draft recommends a Target Duration of
+six seconds. Services for live sport commonly use two seconds, and some
+use one. With a Target Duration of one second, the recommended lifetime
 is 500 milliseconds. HTTP cannot express this lifetime: `max-age=0` allows
 no fresh reuse, and `max-age=1` allows twice the intended period. Other
 resources that many clients request at once and that change within a

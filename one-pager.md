@@ -1,0 +1,71 @@
+# Sub-second caching for HTTP, on the caches you already run
+
+**Today you can tell an HTTP cache "zero seconds" or "one second". This proposal lets you say "200 milliseconds", and nothing breaks on caches that do not understand it.**
+
+Dave Seddon · A proposal for the HTTP Working Group · [Internet-Draft](draft-seddon-httpbis-subsecond-freshness.md) · [Explainer](explainer.md) · [Measurements](measurements.md)
+
+## Live video needs a lifetime HTTP cannot express
+
+- With one-second segments, a live playlist changes every second and every player reloads it.
+- HLS recommends caching that playlist for half the Target Duration: **500 ms**.
+- HTTP gives you two choices. `max-age=0` allows no fresh reuse, so the load reaches your origin. `max-age=1` allows twice the intended time, so viewers fall behind.
+- Stale-while-revalidate has the same limit: its smallest window above zero is one second.
+
+## You add two directives
+
+```
+Cache-Control: max-age=0, max-age-ms=200,
+    stale-while-revalidate=0, stale-while-revalidate-ms=200
+Age: 0
+Age-Ms: 175
+```
+
+- A supporting cache has held this response for 175 ms of its 200 ms. The next cache gets the 25 ms that remain, then 200 ms in which it serves the stored copy while it revalidates.
+- `Age-Ms` carries the time already spent upstream. Without it, 900 ms in an upstream cache is reported as `Age: 0`.
+
+## Viewers get new segments as fast as with no caching, for a fifth of the origin requests
+
+Twenty simulated HLS players, an nginx prototype, one-second segments:
+
+| Playlist policy | New segment found (95th percentile) | Origin playlist requests per segment |
+|---|---|---|
+| `max-age=0` | 967 ms | 20 |
+| `max-age=0, max-age-ms=200` | 968 ms | 4 |
+
+- **Under load, the stale window matters.** Adding `stale-while-revalidate-ms=200` cut origin requests from about 42 per segment to 5, with the same discovery time.
+- **Limits.** One busy machine, simulated players, no real network. [Test 8](measurements.md#test-8-simulated-hls-players) has every run.
+
+## Nothing breaks on older caches
+
+| Cache | What it does |
+|---|---|
+| Implements this, on a path you configured | Uses the millisecond values |
+| Older cache, or any path you have not configured | Ignores the companions and applies the whole-second values, as today |
+| An intermediary strips the companions | The whole-second values stay in force |
+
+- **You choose the fallback in every response.** Keep `max-age=1, stale-while-revalidate=1` as the bases and every other cache behaves exactly as it does now.
+- **No flag day.** Browsers and players need no change. You can deploy one cache tier at a time.
+
+## What it asks of you
+
+- **Configure the whole path.** A cache relies on `Age-Ms` only from upstream caches you have named, including the ones used after a failover.
+- **Decide who sees fine timing.** `Age-Ms` is not sent by default.
+
+## Why this matters for HTTP
+
+- HTTP's whole-second unit dates from **January 1997**. One host in our tests answered 25,000 to 44,000 requests from cache in a single second.
+- QUIC and Media over QUIC Transport state these times in milliseconds.
+- This change gives the HTTP caches and CDNs already deployed the same resolution, with no new protocol and no change for clients.
+- Four of the eleven caches and browser engines we read already compare age at sub-second resolution. The limit is in the wire format, not in every implementation.
+
+## What is still open
+
+- A cache cannot detect that its configured path is wrong.
+- The draft adds ten names; one general mechanism was considered.
+- A shorter lifetime means more origin requests. That is your choice to make, and it is unmeasured at scale.
+
+## Try it, and tell us where you need it
+
+- **Run it:** [nginx prototype](https://github.com/randomizedcoder/nginx/tree/http-cache-millisecond-freshness/contrib/subsecond-cache) · [tests](https://github.com/randomizedcoder/nginx-tests/tree/http-cache-millisecond-freshness)
+- **Read it:** [the draft](draft-seddon-httpbis-subsecond-freshness.md) · [the explainer](explainer.md) · [how eleven implementations behave today](survey-notes.md)
+- **Tell us:** where do your caches, or caches from different vendors, need a lifetime under a second? Open an issue, or reply on the HTTP Working Group list.

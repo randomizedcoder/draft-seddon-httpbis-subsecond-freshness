@@ -12,8 +12,9 @@ Dave Seddon · A proposal for the HTTP Working Group · [Internet-Draft](draft-s
 - HTTP gives you two choices. `max-age=0` allows no fresh reuse, so the load reaches your origin. `max-age=1` allows twice the intended time, so viewers fall behind.
 - **Two-second target:** half is one second, which HTTP can state. But `Age` is whole seconds too, so a cache cannot tell the next cache how much of that second is already used.
 - Stale-while-revalidate has the same limit: its smallest window above zero is one second.
+- **Not only video.** A sale price or live score that many clients request at once has the same two choices. Only video is measured.
 
-## You add two directives
+## What goes on the wire
 
 ```
 Cache-Control: max-age=0, max-age-ms=200,
@@ -29,13 +30,14 @@ Age-Ms: 175
 
 Twenty simulated HLS players, an nginx prototype, one-second segments:
 
-| Playlist policy | New segment found (95th percentile) | Origin playlist requests per segment |
-|---|---|---|
-| `max-age=0` | 967 ms | 20 |
-| `max-age=0, max-age-ms=200` | 968 ms | 4 |
+| Playlist policy | Extra load | New segment found (95th percentile) | Origin playlist requests per segment |
+|---|---|---|---|
+| `max-age=0` | No | 967 ms | 20 |
+| `max-age=0, max-age-ms=200` | No | 968 ms | **4** |
+| `max-age=0, max-age-ms=200` | Yes | 936 ms | 45 |
+| The same, plus `stale-while-revalidate-ms=200` | Yes | 971 ms | **5** |
 
-- **Under load, the stale window matters.** Adding `stale-while-revalidate-ms=200` cut origin requests from about 42 per segment to 5, with the same discovery time.
-- **Limits.** One busy machine, simulated players, no real network. [Test 8](measurements.md#test-8-simulated-hls-players) has every run.
+*Median of three runs; a rerun gave 42 and 5 for the last two rows. One busy machine, simulated players, a load generator, no real network. [Test 8](measurements.md#test-8-simulated-hls-players) has every run.*
 
 ## Nothing breaks on older caches
 
@@ -58,7 +60,7 @@ Twenty simulated HLS players, an nginx prototype, one-second segments:
 - HTTP's whole-second unit dates from **January 1997**. One host in our tests answered 25,000 to 44,000 requests from cache in a single second.
 - QUIC and Media over QUIC Transport state these times in milliseconds.
 - This change gives the HTTP caches and CDNs already deployed the same resolution, with no new protocol and no change for clients.
-- Four of the eleven caches and browser engines we read already compare age at sub-second resolution. The limit is in the wire format, not in every implementation.
+- Chromium, WebKit, Varnish and Souin, four of the eleven caches and browser engines we read, already compare age at sub-second resolution. The limit is in the wire format, not in every implementation.
 
 ## What is still open
 
@@ -68,6 +70,6 @@ Twenty simulated HLS players, an nginx prototype, one-second segments:
 
 ## Try it, and tell us where you need it
 
-- **Run it:** [nginx prototype](https://github.com/randomizedcoder/nginx/tree/http-cache-millisecond-freshness/contrib/subsecond-cache) · [tests](https://github.com/randomizedcoder/nginx-tests/tree/http-cache-millisecond-freshness)
+- **Run it:** `nix run .#demo` in the [nginx prototype](https://github.com/randomizedcoder/nginx/tree/http-cache-millisecond-freshness/contrib/subsecond-cache) · [tests](https://github.com/randomizedcoder/nginx-tests/tree/http-cache-millisecond-freshness)
 - **Read it:** [the draft](draft-seddon-httpbis-subsecond-freshness.md) · [the explainer](explainer.md) · [how eleven implementations behave today](survey-notes.md)
 - **Tell us:** where do your caches, or caches from different vendors, need a lifetime under a second? Open an issue, or reply on the HTTP Working Group list.

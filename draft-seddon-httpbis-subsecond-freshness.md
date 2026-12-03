@@ -167,11 +167,10 @@ origin server can ask for a response to be reused for zero seconds or for
 one second, with nothing in between, and a cache cannot report a fraction
 of a second of age to the next cache. Some resources, such as live video
 playlists, have a useful lifetime between those values. This document
-defines
-millisecond companions for the cache directives that carry a duration, for
-the Age response header field and for the ttl parameter of Cache-Status. It
-also defines companions for the Retry-After header field and the wait
-preference. Each companion is sent together with its whole-second
+defines millisecond companions for the cache directives that carry a
+duration, for the Age response header field and for the ttl parameter of
+Cache-Status. It also defines companions for the Retry-After header field
+and the wait preference. Each companion is sent together with its whole-second
 counterpart, so that implementations which do not support this
 specification continue to operate as they do today.
 
@@ -180,7 +179,8 @@ specification continue to operate as they do today.
 # Introduction
 
 HTTP caching lets an origin server trade freshness against request load,
-but it expresses freshness lifetimes in whole seconds {{RFC9111}}. For a
+but it expresses freshness lifetimes in whole seconds {{RFC9111}}, a unit
+that dates from January 1997 ({{Section 3.3.2 of RFC2068}}). For a
 resource that changes often, the difference between immediate staleness
 and one second of freshness can be large. A shorter period of reuse could
 absorb repeated requests and still let a change become visible sooner. An
@@ -194,10 +194,19 @@ requests be cached for half the Target Duration
 six seconds. Services for live sport commonly use two seconds, and some
 use one. With a Target Duration of one second, the recommended lifetime
 is 500 milliseconds. HTTP cannot express this lifetime: `max-age=0` allows
-no fresh reuse, and `max-age=1` allows twice the intended period. Other
-resources that many clients request at once and that change within a
-second, such as prices during a sale or market quotations, could have the
-same need. No benefit has been measured for them.
+no fresh reuse, and `max-age=1` allows twice the intended period.
+
+The same gap applies to other durations and other resources:
+
+- A resource that many clients request at once and that changes within a
+  second, such as a price during a sale, a market quotation or a live
+  score, has the same two choices.
+- A stale-while-revalidate window is zero or at least one second.
+- A server that is overloaded can ask a client to retry after zero
+  seconds or after at least one, and can let a cache store an error
+  response for the same two periods ({{overload}}).
+
+Of these, only the live playlist case has been measured.
 
 Stating the lifetime is only part of the problem. A cache also has to
 account for the time a response has already spent upstream. HTTP defines
@@ -223,7 +232,9 @@ A downstream cache that implements this specification, and that is
 configured to rely on the sender's Age-Ms value, has at most 25
 milliseconds of freshness remaining before accounting for its request
 delay and local residence. Any other cache applies `max-age=0`. The sender
-chooses that whole-second fallback in each message.
+chooses that whole-second fallback in each message. Nothing is negotiated:
+the same response serves implementing caches, other caches and user
+agents.
 
 A deployment would normally also send stale-while-revalidate {{RFC5861}},
 so that a cache can answer requests from the stored response while it
@@ -437,7 +448,8 @@ s-maxage response directive ({{Section 5.2.2.10 of RFC9111}}).
 The s-maxage-ms directive does not alter the other effects of s-maxage. In
 particular, a response containing s-maxage is still subject to the
 requirements of the proxy-revalidate response directive, so a shared cache
-cannot serve it stale.
+cannot serve it stale ({{Section 4.2.4 of RFC9111}}). A stale window sent
+with s-maxage therefore has no effect at a shared cache.
 
 ### stale-while-revalidate-ms
 
@@ -576,7 +588,8 @@ server, in milliseconds. It is the companion of the Age header field
 
 Age-Ms is an Item Structured Header Field {{RFC9651}}. Its value MUST be an
 Integer, and the value MUST be non-negative. Such a value matches the
-delta-milliseconds rule ({{delta-ms}}).
+delta-milliseconds rule ({{delta-ms}}). This document defines no parameters
+for the Item. A recipient ignores any that are present.
 
 ~~~ http-message
 Age: 1
@@ -661,10 +674,11 @@ source, the cache determines a fine age_value as follows:
 1. If the sender is an origin server and the response contains neither an
    Age nor an Age-Ms field, the fine age_value is zero.
 
-2. If the sender is an implementing cache, the response contains exactly
-   one Age field line and exactly one Age-Ms field line, both are valid,
-   and the Age value is equal to the Age-Ms value divided by 1000 and
-   rounded down, the fine age_value is the Age-Ms value.
+2. If the sender is an implementing cache, the combined field value of
+   Age ({{Section 5.2 of RFC9110}}) is a single valid delta-seconds
+   value, the combined field value of Age-Ms is a single valid Item, and
+   the Age value is equal to the Age-Ms value divided by 1000 and rounded
+   down, the fine age_value is the Age-Ms value.
 
 3. Otherwise, the response has no fine age_value.
 
@@ -674,7 +688,17 @@ exchange. The absence of the fields does not establish that by itself, so
 a response without them from an implementing cache has no fine age_value.
 This document does not authenticate the time of generation or validation.
 
-A recipient applies the second case to the complete field values as
+A response from a configured origin server that contains an Age field,
+including `Age: 0`, has no fine age_value. The presence of Age implies that
+the response was not generated or validated by the origin server for this
+request ({{Section 5.1 of RFC9111}}). A sender that adds Age, such as a
+reverse proxy in front of an application server, is configured as an
+implementing cache or is not configured as a fine-age source.
+
+The second case is stated in terms of combined field values, so the result
+is the same whether repeated values arrive on one field line or on several.
+
+A recipient applies it to the complete field values as
 received, before any recovery that discards additional Age members
 ({{Section 5.1 of RFC9111}}). When the response has no fine age_value,
 that recovery remains available for the Age field.
@@ -685,7 +709,7 @@ requirements; the receiving rules above and {{fine-age}} govern.
 | Sender or condition | Fine-age result | Policy and forwarding consequence |
 |---------------------|-----------------|-----------------------------------|
 | Configured origin server; neither age field present | Initial age_value is zero | Fine directives can be selected while elapsed time remains accountable. |
-| Configured implementing cache; one valid field line of each age field, with the required consistency | Initial age_value is Age-Ms | Fine directives can be selected while elapsed time remains accountable. |
+| Configured implementing cache; a single valid value of each age field, with the required consistency | Initial age_value is Age-Ms | Fine directives can be selected while elapsed time remains accountable. |
 | Configured cache; either or both age fields absent | No fine age_value | Apply the base policy; remove any unused Age-Ms. |
 | Malformed, repeated or inconsistent age fields | No fine age_value | Apply the base policy; ordinary Age recovery remains available. A comma in a valid Item parameter is not a repeated value. |
 | Unknown path or unconfigured sender, even with a consistent pair | No fine age_value | Apply the base policy; remove unused Age-Ms. |
@@ -945,6 +969,11 @@ A sender that requires sub-second freshness and cannot accept more sends a
 base value of zero. A sender that can accept a full second at legacy caches
 sends a base value of one.
 
+A sender that also sends Expires chooses its value as part of the base
+policy. A cache ignores Expires when the response contains max-age, or
+s-maxage at a shared cache ({{Section 5.3 of RFC9111}}); a recipient that
+does not process Cache-Control uses Expires alone.
+
 Senders can scope the fine policy to the caches they have an arrangement
 with by using a targeted field ({{targeted}}).
 
@@ -1167,7 +1196,9 @@ the fine lifetime.
 
 Other systems have moved a cached or exchanged time value to a finer unit.
 Those changes had problems, and some needed several corrections
-{{PRECEDENTS}}. This table lists the problems that apply here and what this
+{{PRECEDENTS}}. That reference is a working document in the author's
+repository; before publication its content is to be moved into this
+document or the reference removed. This table lists the problems that apply here and what this
 document does about each. Not all are solved; the Status column says which.
 
 | What went wrong elsewhere | What this document does | Status |
@@ -1518,6 +1549,9 @@ Preference:
 Value:
 : A non-negative integer number of milliseconds
 
+Optional Parameters:
+: None
+
 Description:
 : An upper bound, in milliseconds, on the time the client expects the
   server to take to process the request
@@ -1570,6 +1604,7 @@ a sender that it is configured to treat as a fine-age source.
 | Sender | Received | Fine age_value |
 |---|---|---|
 | Origin server | No Age and no Age-Ms | 0 |
+| Origin server | `Age: 0` only | None. The presence of Age implies the response did not come from the origin server for this request. |
 | Origin server | `Age: 0` and `Age-Ms: 175` | None. An origin server does not generate these. |
 | Cache | No Age and no Age-Ms | None. Absence does not show an exchange with the origin server. |
 | Cache | `Age: 0` and `Age-Ms: 175` | 175 ms |

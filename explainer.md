@@ -38,7 +38,7 @@ Age: 0
 Age-Ms: 175
 ```
 
-- **Stale window.** After the 200 ms of freshness, a supporting cache can serve the stored playlist for another 200 ms while it revalidates. In our tests under load this cut origin requests from about 42 per segment to 5, with the same discovery time. [Test 8](measurements.md#test-8-simulated-hls-players)
+- **Stale window.** After the 200 ms of freshness, a supporting cache can serve the stored playlist for another 200 ms while it revalidates. In our tests under load this cut origin requests from 45 per segment to 5; the 95th-percentile discovery time was 936 ms without the window and 971 ms with it. A rerun gave 42 and 5, at 888 and 982 ms. [Test 8](measurements.md#test-8-simulated-hls-players)
 - **Keeping today's policy as the fallback.** An operator sending `max-age=1, stale-while-revalidate=1` today can keep those as the bases and add the two companions. Older caches then behave as they do now.
 - **Known supporting path.** The edge counts 175 ms upstream, 15 ms for its request and 10 ms in its own cache. At exactly 200 ms the playlist is stale. [RFC 9111 §4.2.3](https://www.rfc-editor.org/rfc/rfc9111.html#section-4.2.3)
 - **Older cache.** It ignores the companions and applies `max-age=0`. The origin can choose `max-age=1` if a full second is acceptable at older caches.

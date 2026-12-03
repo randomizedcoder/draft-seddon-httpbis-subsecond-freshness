@@ -201,10 +201,8 @@ The same gap applies to other durations and other resources:
 - A resource that many clients request at once and that changes within a
   second, such as a price during a sale, a market quotation or a live
   score, has the same two choices.
-- A stale-while-revalidate window is zero or at least one second.
-- A server that is overloaded can ask a client to retry after zero
-  seconds or after at least one, and can let a cache store an error
-  response for the same two periods ({{overload}}).
+- A server that is overloaded has the same two choices for a retry delay
+  and for the lifetime of an error response ({{overload}}).
 
 Of these, only the live playlist case has been measured.
 
@@ -232,9 +230,9 @@ A downstream cache that implements this specification, and that is
 configured to rely on the sender's Age-Ms value, has at most 25
 milliseconds of freshness remaining before accounting for its request
 delay and local residence. Any other cache applies `max-age=0`. The sender
-chooses that whole-second fallback in each message. Nothing is negotiated:
-the same response serves implementing caches, other caches and user
-agents.
+chooses that whole-second fallback in each message. No capability
+negotiation is required: the policy carries both values, and each
+recipient applies the value it supports and is configured to use.
 
 A deployment would normally also send stale-while-revalidate {{RFC5861}},
 so that a cache can answer requests from the stored response while it
@@ -244,15 +242,20 @@ companion for it in the same way, and the message above is expected to
 appear as:
 
 ~~~ http-message
-Cache-Control: max-age=0, max-age-ms=200,
-    stale-while-revalidate=0, stale-while-revalidate-ms=200
+Cache-Control: max-age=0, max-age-ms=200
+Cache-Control: stale-while-revalidate=0
+Cache-Control: stale-while-revalidate-ms=200
 Age: 0
 Age-Ms: 175
 ~~~
 
-The downstream cache then has at most 25 milliseconds of freshness,
-followed by 200 milliseconds in which it can serve the stored response
-while it revalidates. A sender that uses `max-age=1,
+The three Cache-Control field lines form one field value
+({{Section 5.2 of RFC9110}}). After accounting for its request delay and
+local residence, the downstream cache treats the response as fresh below
+an age of 200 milliseconds, and can serve it stale while revalidating
+below an age of 400 milliseconds, subject to the other restrictions on
+reuse. The window does not start again when a downstream cache receives
+the response. A sender that uses `max-age=1,
 stale-while-revalidate=1` today can keep those values as the bases, and
 other caches then behave as they do now ({{examples}}).
 
@@ -572,9 +575,13 @@ caches apply the Cache-Control field.
 
 ~~~ http-message
 Cache-Control: max-age=0
-CDN-Cache-Control: max-age=0, max-age-ms=200,
-    stale-while-revalidate=0, stale-while-revalidate-ms=200
+CDN-Cache-Control: max-age=0, max-age-ms=200
+CDN-Cache-Control: stale-while-revalidate=0
+CDN-Cache-Control: stale-while-revalidate-ms=200
 ~~~
+
+The three CDN-Cache-Control field lines form one field value, so each
+fine directive is in the same field as its base.
 
 Note that max-age is used in the targeted field in this example. An
 s-maxage directive would prohibit the CDN from serving the stale response.
@@ -905,8 +912,12 @@ value in place of the Retry-After value. It MUST ignore Retry-After-Ms when
 the Retry-After field is absent or invalid.
 
 A recipient MUST also ignore Retry-After-Ms if either field occurs on more
-than one field line, or its combined value is not a valid non-negative Integer
-Item. Unrecognised Item parameters are ignored. Header field order does
+than one field line, or if the combined value of Retry-After-Ms is not a
+valid Item whose bare value is a non-negative Integer. Unrecognised Item
+parameters are ignored. Retry-After itself is valid as {{RFC9110}}
+specifies, so its value can be an HTTP-date: a recipient that implements
+this specification then uses the Retry-After-Ms value in place of the
+date. Header field order does
 not affect the selection; the recipient evaluates the pair after receiving
 the header section for that response. A pair from an informational response,
 a redirect or a previous request is not a pair for a later response.

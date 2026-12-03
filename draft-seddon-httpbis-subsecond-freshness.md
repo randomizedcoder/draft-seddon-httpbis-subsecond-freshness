@@ -53,6 +53,7 @@ informative:
   RFC7234:
   RFC7252:
   RFC8216:
+  RFC8792:
   RFC9000:
   RFC9211:
   I-D.ietf-moq-transport:
@@ -242,15 +243,15 @@ companion for it in the same way, and the message above is expected to
 appear as:
 
 ~~~ http-message
-Cache-Control: max-age=0, max-age-ms=200
-Cache-Control: stale-while-revalidate=0
-Cache-Control: stale-while-revalidate-ms=200
+NOTE: '\' line wrapping per RFC 8792
+
+Cache-Control: max-age=0, max-age-ms=200, \
+  stale-while-revalidate=0, stale-while-revalidate-ms=200
 Age: 0
 Age-Ms: 175
 ~~~
 
-The three Cache-Control field lines form one field value
-({{Section 5.2 of RFC9110}}). After accounting for its request delay and
+After accounting for its request delay and
 local residence, the downstream cache treats the response as fresh below
 an age of 200 milliseconds, and can serve it stale while revalidating
 below an age of 400 milliseconds, subject to the other restrictions on
@@ -315,6 +316,10 @@ This document uses ABNF as defined in {{!RFC5234}}. It uses the following
 terms from other specifications: "cache", "shared cache", "fresh", "stale",
 "freshness lifetime" and "validation" from {{RFC9111}}, and "origin server"
 from {{RFC9110}}.
+
+Some examples use a single trailing backslash to wrap a long field line,
+as described in {{RFC8792}}. The backslash and the leading spaces on the
+next line are not part of the field value.
 
 The following terms are defined by this document:
 
@@ -574,14 +579,12 @@ implement this specification gets no freshness and no stale window. Other
 caches apply the Cache-Control field.
 
 ~~~ http-message
-Cache-Control: max-age=0
-CDN-Cache-Control: max-age=0, max-age-ms=200
-CDN-Cache-Control: stale-while-revalidate=0
-CDN-Cache-Control: stale-while-revalidate-ms=200
-~~~
+NOTE: '\' line wrapping per RFC 8792
 
-The three CDN-Cache-Control field lines form one field value, so each
-fine directive is in the same field as its base.
+Cache-Control: max-age=0
+CDN-Cache-Control: max-age=0, max-age-ms=200, \
+  stale-while-revalidate=0, stale-while-revalidate-ms=200
+~~~
 
 Note that max-age is used in the targeted field in this example. An
 s-maxage directive would prohibit the CDN from serving the stale response.

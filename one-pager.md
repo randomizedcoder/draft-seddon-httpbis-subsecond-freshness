@@ -17,8 +17,7 @@ Dave Seddon · A proposal for the HTTP Working Group · [Internet-Draft](draft-s
 ## What goes on the wire
 
 ```
-Cache-Control: max-age=0, max-age-ms=200
-Cache-Control: stale-while-revalidate=0, stale-while-revalidate-ms=200
+Cache-Control: max-age=0, max-age-ms=200, stale-while-revalidate=0, stale-while-revalidate-ms=200
 Age: 0
 Age-Ms: 175
 ```

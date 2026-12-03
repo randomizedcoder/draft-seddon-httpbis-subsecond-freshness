@@ -198,6 +198,20 @@ Freshness precision and refresh scheduling solve different problems. Lowering a 
 
 One exploratory option is bounded probabilistic early revalidation: within the last part of an existing freshness lifetime, select a small number of requests to start a refresh, collapse competing work for that cache key, and let other clients use the still-permitted response. This needs no extra stale permission. Never randomise expiry past the freshness or stale limits, restart a stale window, or reset Age merely because a refresh has started. Published probabilistic early-expiration algorithms are useful prior art. [Vattani, Chierichetti and Lowenstein, 2015](https://cseweb.ucsd.edu/~avattani/papers/cache_stampede.pdf)
 
+A second option is for the sender to vary the lifetime it sends. Take ten edge caches behind one shield, on a path with fine age:
+
+- **Fixed value.** Every edge receives `max-age-ms=500`. All ten copies expire at the same instant, whenever each was fetched, so all ten validations reach the shield together.
+- **Varied value.** The shield, or the origin, sends each edge a value between 450 and 550. The ten validations arrive across 100 ms.
+- **Why milliseconds.** In whole seconds the smallest variation is one second, which is the whole lifetime here.
+- **Limits.** Every value sent must be one the sender accepts, so a cache varying a value it received only lowers it, unless its operator also sets the origin policy. Vary the directive, never `Age` or `Age-Ms`. The whole-second base is not varied, so caches that apply the base are not spread. Players reload on the playlist's schedule, not on cache expiry, so any effect on them is indirect. This has not been measured.
+
+The same variation can help a server that is overloaded or failing:
+
+- **Cached errors.** A cache can store a `503` that carries an explicit lifetime. [RFC 9111 §3](https://www.rfc-editor.org/rfc/rfc9111.html#section-3) Sending each cache a different `max-age-ms` stops them all returning at the same instant.
+- **Retries.** Sending each client a different `Retry-After-Ms` spreads the retries.
+- **Shedding load.** The server can raise or lower these values as its load changes. In whole seconds the smallest step is one second, and so is the shortest delay above zero.
+- **Limits.** A stored error is reused until it expires, even after the server recovers. A `Retry-After-Ms` in a stored response is the same for every client that receives it. Recipients that apply the whole-second values are not spread. This has not been measured.
+
 Dave's suggested 0.01% pioneer cohort amounts to 100 viewers out of one million. However, a pioneer helps other viewers only when they share the same cache key and cache. At a small edge or a personalised playlist, there may be no pioneer in a publication interval. A cache-level selection can adapt to the local request rate without exposing viewer identities or creating extra cache variants. These are experiment ideas, not proposed protocol fields.
 
 An early refresh can also be too early: a 304 just before publication renews the old representation's freshness and can postpone discovery. Compare refresh jitter against publication-aware requests and LL-HLS blocking playlist reload. A pioneer cannot obtain an unpublished segment. [Apple's blocking playlist reload explanation](https://developer.apple.com/videos/play/wwdc2020/10231/)

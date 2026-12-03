@@ -142,10 +142,13 @@ Send a whole-second fallback with every fine policy. No capability handshake is 
 
 Make the same decision independently for the stale window.
 
+If you also send `Expires`, it is part of the fallback. A cache ignores it when the response has `max-age`, or `s-maxage` at a shared cache; a recipient that does not process Cache-Control uses `Expires` alone. [RFC 9111 §5.3](https://www.rfc-editor.org/rfc/rfc9111.html#section-5.3)
+
 | Response path | What the receiving cache does |
 |---|---|
 | Any sender → older cache | Uses the existing directives and ordinary Age processing. Fine directives confer no extra permission. |
 | Configured origin → upgraded cache, with neither age field present | Starts age_value at zero for that origin exchange, adds request delay and residence, and can select valid paired fine directives. An absent pair from a cache does not qualify. |
+| Configured origin → upgraded cache, with an Age field present, including `Age: 0` | No fine age; the whole-second policy applies. The presence of Age implies the response did not come from the origin for this request. If a reverse proxy in front of the application adds Age, configure it as a cache, or leave it out of the fine-age configuration. |
 | Upgraded shield → upgraded edge on a known supporting path | Uses the shield's fine age as the upstream age, adds request delay and local residence, and regenerates both Age fields on reuse. |
 | Older or unknown hop → upgraded cache | Uses ordinary Age processing and the whole-second policy. Drops any fine-age field on forwarding or reuse. Resumes reporting fine age once it can establish age again, for example by validating directly with the origin. |
 
@@ -158,7 +161,7 @@ Make the same decision independently for the stale window.
 **Checking the pair.**
 
 - A sender derives both fields from one sample, with `Age = floor(Age-Ms / 1000)`.
-- On a supporting path, a recipient requires one valid value of each field and checks that relation.
+- On a supporting path, a recipient requires one valid value of each field and checks that relation. Values repeated on one field line or on several are treated alike. Parameters on `Age-Ms` are ignored.
 - If either value is missing, repeated, inconsistent or out of range, the recipient discards the fine sample and applies ordinary Age and policy processing. A direct origin exchange can establish a new estimate.
 - An older cache can replay a pair that passes the check. The check supplements the configured path and cannot replace it.
 

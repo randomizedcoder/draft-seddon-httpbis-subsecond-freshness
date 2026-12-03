@@ -1069,6 +1069,31 @@ so caches that apply the base are not spread. Clients that reload on an
 application schedule, such as HLS players, are affected only
 indirectly. This technique has not been measured.
 
+## Overload and Error Responses {#overload}
+
+A server that is overloaded or failing can use the same variation
+({{synchronised}}) to spread the requests that follow an error response:
+
+- A cache can store an error response, such as a 503 (Service
+  Unavailable), that carries an explicit freshness lifetime
+  ({{Section 3 of RFC9111}}). A server can send max-age-ms values that
+  differ between recipients, so that the caches holding the error do not
+  all return at the same instant.
+- A server can send clients different Retry-After-Ms values ({{retry}}),
+  so that their retries do not arrive together.
+
+A server can also raise or lower these values as its load changes. In
+whole seconds, the smallest step is one second, and so is the shortest
+delay above zero.
+
+A stored error response is reused until it expires, including after the
+server has recovered, so its lifetime needs to be no longer than the
+server is willing to keep answering with the error. A Retry-After-Ms
+value in a stored response is the same for every client that receives it.
+Caches and clients that apply the base values are not spread
+({{base-policy}}), and a recipient keeps its own limits ({{sec-retry}}).
+This technique has not been measured.
+
 Early validation does not guarantee a newer representation. If it reaches
 the origin before the next publication, a 304 can renew the freshness of
 the old representation and delay discovery of that publication.

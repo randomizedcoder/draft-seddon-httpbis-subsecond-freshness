@@ -1,0 +1,115 @@
+# Notes from the nginx prototype
+
+Dave Seddon · Companion to the [explainer](explainer.md) and the [Internet-Draft](draft-seddon-httpbis-subsecond-freshness.md)
+
+A prototype for nginx implements the companions for ordinary Cache-Control. It is the `http-cache-millisecond-freshness` branch of a fork. [Branch](https://github.com/randomizedcoder/nginx/tree/http-cache-millisecond-freshness) · [Build and demo](https://github.com/randomizedcoder/nginx/tree/http-cache-millisecond-freshness/contrib/subsecond-cache) · [Integration tests, on a matching branch of an nginx-tests fork](https://github.com/randomizedcoder/nginx-tests/tree/http-cache-millisecond-freshness)
+
+Results from running it are in [measurements.md](measurements.md).
+
+## What nginx needed
+
+At nginx `9198f9a28f58b8afc8c06817f51175b4fbeea786`, the production-code/build-list diff against `2e8440bcdc438f0f1cd03da778a3843ddb3c86d9` adds 734 lines and removes 19 across seven files. This is a measured prototype diff, not an estimate for another implementation. The tests are three new files in the nginx test suite, and are skipped on a binary without the change. Most of it is one new file. Everything is off unless configured.
+
+| Area | Change | Lines added |
+|---|---|---|
+| [`ngx_http_cache_fine.c`](https://github.com/randomizedcoder/nginx/blob/http-cache-millisecond-freshness/src/http/ngx_http_cache_fine.c) (new) | Parse paired directives, establish fine age, emit `Age` and `Age-Ms`, merge a 304, evaluate request directives | 489 |
+| [`ngx_http_file_cache.c`](https://github.com/randomizedcoder/nginx/blob/http-cache-millisecond-freshness/src/http/ngx_http_file_cache.c) | Millisecond expiry on read. Cache file version 6 keeps birth, deadline and both stale windows in milliseconds | 79 |
+| [`ngx_http_upstream.c`](https://github.com/randomizedcoder/nginx/blob/http-cache-millisecond-freshness/src/http/ngx_http_upstream.c) | Call the new handler, keep the 304 headers, two ttl variables | 70 |
+| [`ngx_http_cache.h`](https://github.com/randomizedcoder/nginx/blob/http-cache-millisecond-freshness/src/http/ngx_http_cache.h) | Fine-entry fields and elapsed-time comparisons | 61 |
+| [`ngx_http_proxy_module.c`](https://github.com/randomizedcoder/nginx/blob/http-cache-millisecond-freshness/src/http/modules/ngx_http_proxy_module.c) | Two directives | 30 |
+| `ngx_http_upstream.h`, `auto/sources` | Four fields, one build line | 5 |
+
+Operators see two directives and two variables, `$upstream_cache_ttl` and `$upstream_cache_ttl_ms`:
+
+```nginx
+proxy_cache_fine_time    origin;   # off | origin | trusted
+proxy_cache_fine_request on;       # honour request max-age-ms and min-fresh-ms
+```
+
+The freshness decision is the existing one with a millisecond clock:
+
+```c
+if (now < deadline) {
+    return NGX_HTTP_CACHE_HIT;
+}
+
+if (now - deadline < window) {
+    return NGX_HTTP_CACHE_UPDATING;
+}
+
+return NGX_HTTP_CACHE_EXPIRED;
+```
+
+Choosing between a companion and its base is one expression. The request directives reduce to two comparisons:
+
+```c
+lifetime = v[base + 1] >= 0 ? v[base + 1] : v[base] * 1000;
+
+return (max_age < 0 || age <= max_age)
+       && (min_fresh < 0 || remaining >= min_fresh);
+```
+
+## Prototype conformance
+
+This is the canonical detailed status table for the nginx experiment, checked
+against source revision `9198f9a28f58b8afc8c06817f51175b4fbeea786` on
+25 November 2026. The working tree also has a benchmark-harness modification;
+it does not change production cache behavior. A feature being implemented
+or a case passing is not a claim of complete conformance.
+
+| Draft behavior | Prototype behavior | Evidence and remaining limit |
+|---|---|---|
+| Paired response freshness and stale durations, preserving restrictions | Four response companions in ordinary Cache-Control, opt-in, for eligible 200 responses | Header cases and layered runs reported. Not every status or policy combination is covered. |
+| Configured origin/cache roles; consistent age pair | `origin` starts at zero only without either age field; `trusted` requires the pair; generation uses one age estimate | Mixed-path and forwarding cases reported. A consistent pair cannot establish path trust. At an `off` boundary configure `proxy_hide_header Age-Ms` too. |
+| Account for all elapsed time or cease relying on fine age | Wall-clock deadlines with a wall-minus-monotonic guard; refetch after restart or offset movement greater than 10 ms | Partial: smaller clock errors and coordinated snapshot rollback remain. Arithmetic vectors and restart integration are reported; no real clock-step experiment is reported. |
+| Valid Structured Fields Integer Item parameters on Age-Ms | Parameterised Age-Ms is rejected | Known conformance gap, yielding base fallback instead of fine selection. |
+| Fine stale windows with any eligible freshness source, including Expires | Fine policy needs an explicit max-age or s-maxage lifetime | Known gap for Expires-only freshness. |
+| Response companions in selected targeted fields | No targeted-field implementation | Not implemented; ordinary Cache-Control evidence does not cover RFC 9213 policy selection. |
+| Four request companions where fine age is available | max-age-ms and min-fresh-ms, behind `proxy_cache_fine_request`; max-stale-ms and stale-if-error-ms absent | Partial support. Stock nginx ignores request Cache-Control; opt-in behavior is tested separately. |
+| Age-Ms not generated by default; no finer than the clock readings used | From revision `1c012f600`: clock read for each fine decision; `proxy_cache_fine_age_header`, default `off`; negative age refused; `$upstream_cache_fine_status` and an `info` log line, at most one a second for each reason, say why fine age was not used | 79 header cases and 326 integration tests on 27 November, including `timer_resolution 100ms`. Revision `9198f9a28` had neither behaviour. The tests are at nginx `277ed1967` and nginx-tests `1e94e77`, and each fails when its fix is removed. Later revisions on the branch let `proxy_cache_fine_age_header` take a variable, so that the field goes only to chosen recipients, and keep a fine entry across a restart; their rows are in the nginx README. Request delay includes connect time, which overstates age. |
+| Cache-Status ttl-ms with its base | Variables let the operator compose the pair | Deployment must format and expose the diagnostic appropriately; it is not used as age input. |
+| Recompute policy and age on 304 validation | Merge metadata and serve validated body. From revision `694bc608c` the fine disk entry is updated in place when the stored `Date` and `Cache-Control` keep their length; otherwise it is retired and the next request refills | 10 validation rows, each with an origin-request count. Later revisions make the update one write. The refill is a prototype cost, not an RFC requirement. |
+| Retry-After-Ms and Prefer wait-ms | Forwarded untouched by nginx | No nginx consumption or native curl implementation. The separate application adapter is not cache-interoperability evidence. |
+
+Reported checks from the prior host session: 51 native header cases, boundary
+and request-directive tables, 110 feature integration tests and 370 tests in
+the broader proxy-cache suite, with the long cache-manager case skipped.
+The matching nginx-tests revision is
+`6b2428453fe42934193e7c8b04391ed30f27d768`. No code tests were rerun for this
+document pass. Application measurements and their provenance are recorded
+separately in [measurements.md](measurements.md#revisions-and-retained-results).
+
+## What took the effort
+
+Integer parsing and the expiry comparisons were straightforward. Most of the work concerned when a response may be reused, which age belongs to the stored representation, and how both survive validation or a restart. These cases exercise those decisions.
+
+**Headers arrive in a different order.** [nginx cache-control tests](https://github.com/nginx/nginx-tests/blob/master/proxy_cache_control.t)
+
+- Collect all lines of the selected policy before deciding reuse.
+- Match complete directive names and respect quoted commas.
+- Test a pair split over two lines, then add unqualified `no-cache` on a third. The pair refines a lifetime, but reuse still requires validation.
+- The existing nginx tests also reverse Cache-Control and Expires and exercise an overflowing max-age.
+
+**Only the stale window needs finer resolution.** [RFC 5861 §§3–4](https://www.rfc-editor.org/rfc/rfc5861.html#section-3) · [nginx concurrent and error cases](https://github.com/nginx/nginx-tests/blob/master/proxy_cache_use_stale.t)
+
+- Calculate freshness by the usual rules, including Expires. Then apply a paired stale window at that expiry, subject to the usual restrictions.
+- A response can have a 200 ms stale window even if it has no max-age directive.
+- A slow or failed background request does not restart the window.
+- Check any stale-if-error permission independently.
+
+**A 304 changes cache policy.** [RFC 9111 §4.3.4](https://www.rfc-editor.org/rfc/rfc9111.html#section-4.3.4) · [nginx revalidation tests](https://github.com/nginx/nginx-tests/blob/master/proxy_cache_revalidate.t) · [nginx variant tests](https://github.com/nginx/nginx-tests/blob/master/proxy_cache_vary.t)
+
+- Identify the stored responses covered by the validator, merge the 304 fields, then recalculate policy and age.
+- An omitted Cache-Control preserves the stored policy. A replacement containing only `max-age=0` removes the old fine lifetime.
+- Use timing from the validation exchange even when the body stays on disk.
+- Test two Vary variants with distinct strong ETags, so that a validation for one cannot freshen the other.
+
+**A cache reloads a stored response.**
+
+- Measure residence with a monotonic clock where available. Age includes downtime.
+- If a restart, clock step or change of cache format makes elapsed time uncertain, validate before relying on fine freshness again. A restart at age 190 ms cannot grant a new 200 ms lifetime.
+- Implementations can choose how to record this information.
+
+## Where curl fits
+
+libcurl does not maintain an HTTP representation cache. An application can already send the companion request directives and read the response fields through its existing header APIs. Consequently, the cache prototype belongs in nginx and other caches; libcurl is useful for a second implementation of Retry-After-Ms and for client examples. `CURLINFO_RETRY_AFTER` currently returns seconds and should retain those units; a millisecond result needs a distinct API or an application-level adapter. [curl's cache inventory](https://everything.curl.dev/internals/caches.html) · [curl_easy_header](https://curl.se/libcurl/c/curl_easy_header.html) · [CURLINFO_RETRY_AFTER](https://curl.se/libcurl/c/CURLINFO_RETRY_AFTER.html)

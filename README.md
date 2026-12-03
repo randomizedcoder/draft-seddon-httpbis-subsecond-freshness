@@ -23,7 +23,10 @@ Short on time? Read the [one-page summary](one-pager.md).
 | [draft-seddon-httpbis-subsecond-freshness.md](draft-seddon-httpbis-subsecond-freshness.md) | The Internet-Draft source |
 | [one-pager.md](one-pager.md) | One-page summary for operators and CDN engineers |
 | [format-authors.md](format-authors.md) | Short note for authors of streaming formats such as HLS and DASH |
-| [explainer.md](explainer.md) | Deployment examples, alternatives, the implementation survey and background |
+| [explainer.md](explainer.md) | Why the design is as it is: deployment, rollout, security, the implementation survey, browsers and alternatives |
+| [browsers.md](browsers.md) | Chromium, Firefox and WebKit in detail |
+| [prototype.md](prototype.md) | What the nginx prototype changed, its conformance gaps and notes for implementers |
+| [history.md](history.md) | The whole-second unit since 1997, earlier requests for finer resolution, and hardware then and now |
 | [measurements.md](measurements.md) | Practical tests through five nginx caches and with simulated HLS players, with results |
 | [precedents.md](precedents.md) | Other systems that moved to finer time resolution, with sources |
 | [results/hls-2026-11-25/README.md](results/hls-2026-11-25/README.md) | Per-run summaries behind the HLS player test |
@@ -58,7 +61,7 @@ To see only the prototype's changes: [nginx compare](https://github.com/randomiz
 - **Scope.** Every whole-second duration in HTTP caching, plus Retry-After and Prefer `wait`.
 - **Browsers.** No change is required. A browser applies the whole-second policy, as it does today. [Browsers](explainer.md#browsers)
 - **Rollout.** Send both resolutions. Older caches use the whole-second policy. Upgraded caches require a configured supporting path and accountable elapsed time. Losing fine metadata restores the base, which can allow longer reuse. Choose that fallback deliberately.
-- **Evidence.** The nginx prototype has documented conformance gaps; the measurements are implementation-specific observations, not proof of a delivery-age bound or a gain over every conforming cache. [Conformance](explainer.md#prototype-conformance) · [Provenance](measurements.md#revisions-and-retained-results)
+- **Evidence.** The nginx prototype has documented conformance gaps; the measurements are implementation-specific observations, not proof of a delivery-age bound or a gain over every conforming cache. [Conformance](prototype.md#prototype-conformance) · [Provenance](measurements.md#revisions-and-retained-results)
 
 | Existing | Companion | Used in |
 |---|---|---|

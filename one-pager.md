@@ -8,8 +8,8 @@ Dave Seddon · A proposal for the HTTP Working Group · [Internet-Draft](draft-s
 
 - HLS recommends caching a live playlist for [half the Target Duration](https://datatracker.ietf.org/doc/html/draft-pantos-hls-rfc8216bis-22#appendix-B.1).
 - The HLS default target is six seconds. Live sport commonly uses two seconds, and some services, such as horse racing, use one.
-- **One-second target:** half is **500 ms**, and every player reloads the playlist every second.
-- HTTP gives you two choices. `max-age=0` allows no fresh reuse, so the load reaches your origin. `max-age=1` allows twice the intended time, so viewers fall behind.
+- **One-second target:** half is **500 ms**, and players reload the playlist about once a second.
+- HTTP gives you two choices. `max-age=0` allows no fresh reuse, so each request has to be validated upstream. `max-age=1` allows twice the intended time, so viewers fall behind.
 - **Two-second target:** half is one second, which HTTP can state. But `Age` is whole seconds too, so a cache cannot tell the next cache how much of that second is already used.
 - Stale-while-revalidate has the same limit: its smallest window above zero is one second.
 - **Not only video.** A sale price or live score that many clients request at once has the same two choices. Only video is measured.
@@ -17,13 +17,13 @@ Dave Seddon · A proposal for the HTTP Working Group · [Internet-Draft](draft-s
 ## What goes on the wire
 
 ```
-Cache-Control: max-age=0, max-age-ms=200,
-    stale-while-revalidate=0, stale-while-revalidate-ms=200
+Cache-Control: max-age=0, max-age-ms=200
+Cache-Control: stale-while-revalidate=0, stale-while-revalidate-ms=200
 Age: 0
 Age-Ms: 175
 ```
 
-- A supporting cache has held this response for 175 ms of its 200 ms. The next cache gets the 25 ms that remain, then 200 ms in which it serves the stored copy while it revalidates.
+- A supporting cache has held this response for 175 ms of its 200 ms. The next cache can reuse it until its age reaches 200 ms, then serve the stored copy while it revalidates until 400 ms. Its own fetch and storage time count towards both.
 - `Age-Ms` carries the time already spent upstream. Without it, 900 ms in an upstream cache is reported as `Age: 0`.
 
 ## Viewers get new segments as fast as with no caching, for a fifth of the origin requests

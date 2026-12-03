@@ -142,7 +142,7 @@ Every whole-second duration in HTTP caching comes from one grammar rule, `delta-
 delta-milliseconds = 1*15DIGIT
 ```
 
-- **A complete value.** The companion gives the whole duration. It is never added to a delta-seconds value, so a recipient that sees only one of the two still has a usable number.
+- **A complete value.** The companion gives the complete duration, not a fraction to add to the base. A cache uses it only when a valid base is present in the same policy field and the cache has a fine age; otherwise the ordinary rules apply.
 - **Why fifteen digits.** It is the Structured Fields Integer limit, so the same value parses in Cache-Control and in a targeted dictionary. [RFC 9651 §3.3.1](https://www.rfc-editor.org/rfc/rfc9651.html#section-3.3.1)
 - **Why milliseconds.** Fifteen digits of milliseconds cover about 31,700 years. Fifteen digits of microseconds cover under 32 years, and of nanoseconds under 12 days.
 - **Arithmetic.** RFC 9111 suggests at least 31 bits for delta-seconds. In milliseconds, 31 bits last under 25 days, and the whole range needs 50 bits. A 64-bit integer covers it.
@@ -391,7 +391,7 @@ The [IANA cache directive registry](https://www.iana.org/assignments/http-cache-
 
 ## Appendix B. Boundary cases and mistakes
 
-The draft's Examples and Serving Stale Responses sections give the boundaries. Three are worth their reasons here. [RFC 9111 §4.2](https://www.rfc-editor.org/rfc/rfc9111.html#section-4.2) · [RFC 5861 §3](https://www.rfc-editor.org/rfc/rfc5861.html#section-3)
+The draft's Examples and Serving Stale Responses sections give the boundaries. Three are worth their reasons here. They assume a fine age, no other restriction on reuse, and no permission to serve stale other than stale-while-revalidate. [RFC 9111 §4.2](https://www.rfc-editor.org/rfc/rfc9111.html#section-4.2) · [RFC 5861 §3](https://www.rfc-editor.org/rfc/rfc5861.html#section-3)
 
 | Input or event | Expected outcome |
 |---|---|
@@ -474,3 +474,7 @@ The constraint is the grammar. Age accepts one non-negative integer in seconds. 
 | Extra list member, `Age: 1, 1175` | A recipient following the list-recovery rule uses the first member. That rule handles malformed input. Generating a list would require changing the singleton grammar and relying on recovery across deployed caches. |
 
 We favour the separate field for rollout. Evidence about how existing caches parse and regenerate Age would help the WG assess whether an inline encoding merits further work.
+
+## Prototype conformance
+
+The conformance and evidence table for the nginx prototype has moved to [prototype.md](prototype.md#prototype-conformance). This heading stays so that existing links still land somewhere useful.

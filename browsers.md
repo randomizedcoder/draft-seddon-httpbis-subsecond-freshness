@@ -46,7 +46,7 @@ Covers Chrome. Browsers built on Chromium, such as Edge, share this network stac
 
 Sources: [`http_response_headers.cc`](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/net/http/http_response_headers.cc) · [`http_response_info.cc`](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/net/http/http_response_info.cc) · [`http_cache.h`](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/net/http/http_cache.h) · [`http_cache_util.cc`](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/net/http/http_cache_util.cc) · [`resource_fetcher.cc`](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/third_party/blink/renderer/platform/loader/fetch/resource_fetcher.cc) · [`http_parsers.cc`](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/third_party/blink/renderer/platform/network/http_parsers.cc)
 
-Not confirmed: that the renderer parser accepts a fraction end to end; any earlier Chromium discussion of sub-second lifetimes.
+Not confirmed: that the renderer memory cache uses a fraction end to end, which was traced through the parser in the source and not tested; any earlier Chromium discussion of sub-second lifetimes.
 
 ## Firefox
 
@@ -112,7 +112,7 @@ Safari's HTTP cache is WebKit's own network cache, which is open source. The sys
 **If WebKit changes nothing**
 
 - No impact. A paired response behaves as its base says.
-- WebKit remains the only engine we read that acts on a fractional `max-age`. Sites cannot rely on that elsewhere.
+- WebKit's network cache keeps acting on a fractional `max-age`. Chromium's network cache ignores it and Firefox reads zero, so sites cannot rely on it.
 
 **If WebKit chose to support it**
 

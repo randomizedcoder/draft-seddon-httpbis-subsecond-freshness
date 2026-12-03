@@ -1051,6 +1051,24 @@ scheduling needs to preserve cache-key and authorisation boundaries and
 avoid unbounded speculative requests. This document defines no scheduling
 algorithm, client cohort or jitter field.
 
+A sender can also spread expiry by varying the lifetime it sends. On a
+path with fine age, the caches that hold copies of one upstream response
+reach the end of its lifetime at the same instant, whenever each of them
+fetched it. An origin server, or an upstream cache configured to do so
+({{rewriting}}), can send different recipients slightly different values:
+for example, max-age-ms values between 450 and 550 where it would
+otherwise send 500. Those caches then expire the response, and validate
+it, across 100 milliseconds. A stale window can be varied in the same
+way. In whole seconds, the smallest such variation is one second.
+
+Each value sent has to be one the sender accepts. A cache that varies a
+value it received only lowers it, unless its operator also sets the
+origin policy. The variation applies to the directive: Age and Age-Ms
+are never randomised ({{generate}}). The base directive is not varied,
+so caches that apply the base are not spread. Clients that reload on an
+application schedule, such as HLS players, are affected only
+indirectly. This technique has not been measured.
+
 Early validation does not guarantee a newer representation. If it reaches
 the origin before the next publication, a 304 can renew the freshness of
 the old representation and delay discovery of that publication.

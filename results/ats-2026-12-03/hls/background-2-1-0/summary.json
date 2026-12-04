@@ -1,0 +1,30 @@
+{
+  "server": "trafficserver",
+  "policy": "background",
+  "paced": true,
+  "load": false,
+  "rep": 2,
+  "mixed": false,
+  "discoveries": 1200,
+  "discovery_p50_ms": 669.7993988636881,
+  "discovery_p95_ms": 962.2412212193012,
+  "completion_p95_ms": 1712.4381379690021,
+  "buffer_p05_s": 3.23861897806637,
+  "stalled_player_seconds": 0.0,
+  "undiscovered_player_segments": 0,
+  "late_downloads": 0,
+  "missed": 0,
+  "failed_playlist_requests": 0,
+  "origin_playlist_gets_per_segment": 3.0,
+  "sample": {
+    "player": 6,
+    "segment": 46,
+    "published": 1812634.249956725,
+    "discovered": 1812634.771846129,
+    "fetch_start": 1812634.771849836,
+    "complete": 1812635.521877801,
+    "edge": "hit-stale",
+    "age_ms": "0",
+    "poll_id": "6-38"
+  }
+}

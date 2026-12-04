@@ -2,7 +2,7 @@
 
 Dave Seddon · Companion to the [explainer](explainer.md) and the [Internet-Draft](draft-seddon-httpbis-subsecond-freshness.md)
 
-These tests run the [nginx prototype](https://github.com/randomizedcoder/nginx/tree/http-cache-millisecond-freshness) as a chain of five caches on one machine and measure how old a response is when it leaves the last cache. Anyone with Nix can repeat them in about 15 seconds each. [Test 8](#test-8-simulated-hls-players) adds simulated HLS players and takes about an hour.
+These tests run the [nginx prototype](https://github.com/randomizedcoder/nginx/tree/http-cache-millisecond-freshness) as a chain of five caches on one machine and measure how old a response is when it leaves the last cache. Anyone with Nix can repeat them in about 15 seconds each. [Test 8](#test-8-simulated-hls-players) adds simulated HLS players and takes about an hour. [Test 9](#test-9-a-second-implementation-apache-traffic-server) repeats the main runs with a second prototype, for Apache Traffic Server.
 
 ## Summary
 
@@ -19,7 +19,9 @@ These tests run the [nginx prototype](https://github.com/randomizedcoder/nginx/t
 - **In the rerun with a later prototype revision, `max-age=0` under load no longer failed.** Discovery was 876 ms with no stalls. The origin then served about 3400 playlist requests per segment, against 42 at 200 ms and 5 with a stale window.
 - **Rerun on 27 November.** Tests 1, 3, 4 and 8 were repeated with the later revision. The staleness figures agree with the first runs to within a few milliseconds on average; the maxima and the origin rates differ. The results are given beside the first ones in each test. [Rerun](#rerun-of-27-november-2026)
 - **The cache lock does not collapse refreshes in nginx.** With `proxy_cache_lock on`, origin requests on the fine path were unchanged: 24.7 a second against 22.9. The lock covers an entry that does not exist yet, not one that has expired. A stale window is what collapses refreshes.
-- **Not shown.** Real players and devices, behaviour under real network conditions, and a baseline cache that applies upstream Age as RFC 9111 specifies.
+- **A second implementation agrees.** A prototype for Apache Traffic Server gave 55 ms on average through five caches at 100 ms, against 1000 ms under `max-age=1`, and no response older than 99 ms. Chains alternating nginx and Traffic Server caches gave the same figures. [Test 9](#test-9-a-second-implementation-apache-traffic-server)
+- **A cache that applies upstream Age was still about a second behind.** Traffic Server applies Age. Its simulated players found a segment within 1831 ms at the 95th percentile under `max-age=1`, against 961 ms at 200 ms and 962 ms under `max-age=0`.
+- **Not shown.** Real players and devices, and behaviour under real network conditions.
 
 | Test | Path delay | Cache-Control | Responses | Mean | p99 | Max | Origin req/s |
 |---|---|---|---:|---:|---:|---:|---:|
@@ -265,7 +267,7 @@ The delayed rows add `--wan`.
 - **The difference is nginx's whole-second deadline.** Stock nginx stores "expires at second N+1" and treats the entry as fresh until that second has passed, so a `max-age=1` entry lives between one and two seconds. The prototype stores the deadline in milliseconds.
 - **So test 1's twentyfold gain is two effects.** About twofold comes from exact deadlines and about tenfold from the shorter lifetime.
 - **Over the delayed path the paired entry is never older than its lifetime.** The oldest was 967 ms. Each cache counted the 234 ms already spent.
-- **This is not a test of Age truncation between conforming caches.** Stock nginx forwards a received Age but neither interprets nor generates one, so the whole-second path here has no upstream age to truncate. A baseline that applies Age as RFC 9111 specifies would sit between these two rows. We have not run one.
+- **This is not a test of Age truncation between conforming caches.** Stock nginx forwards a received Age but neither interprets nor generates one, so the whole-second path here has no upstream age to truncate. A baseline that applies Age as RFC 9111 specifies would sit between these two rows. [Test 9](#test-9-a-second-implementation-apache-traffic-server) runs Traffic Server, which applies Age, but not this pair of paths.
 - **Origin requests rose slightly**, 2.4 against 2.0 a second, because the entry expires on time.
 
 ## Test 6. Mismatched and malformed pairs
@@ -377,7 +379,7 @@ Rerun, 27 November, with the later prototype revision:
 
 - **A 200 ms lifetime found segments as soon as `max-age=0`.** Both gave a 95th percentile near 970 ms. The player's own reload interval sets that figure, so a shorter lifetime would not improve it here.
 - **It did so with a fifth of the origin requests.** Four per segment against 20, one for each player reload.
-- **`max-age=1` took more than twice as long.** With no other traffic the origin was asked once every two seconds, so half the playlists were never fetched. This is nginx's whole-second deadline across two tiers, as in [Test 5](#test-5-the-same-lifetime-in-both-units). A cache that applied upstream Age would do better.
+- **`max-age=1` took more than twice as long.** With no other traffic the origin was asked once every two seconds, so half the playlists were never fetched. This is nginx's whole-second deadline across two tiers, as in [Test 5](#test-5-the-same-lifetime-in-both-units). A cache that applied upstream Age would do better; [Test 9](#test-9-a-second-implementation-apache-traffic-server) measures one, at 1831 ms.
 - **Under load, `max-age=0` failed.** nginx does not store a `max-age=0` response, so every request became a miss and waited its turn behind the cache lock. The load generator fell from tens of thousands of requests a second to under 3000, with timeouts in every run. Players stalled, and some reloads took more than five seconds. This is the cache lock in nginx meeting a response it cannot store. Another cache, or nginx with different settings, may behave differently.
 - **Under load, 200 ms held.** Discovery was unchanged. The origin served 45 requests per segment, because several requests can refetch an expired entry at once.
 - **The stale window removed that excess.** With `stale-while-revalidate-ms=200`, one request refreshes and the rest are served the stored playlist. The origin served 5 requests per segment. Discovery was 971 ms, against 936 ms without the window.
@@ -388,16 +390,80 @@ Rerun, 27 November, with the later prototype revision:
 - **The machine was not idle.** A virtual machine and a software build ran alongside. The load average was 7 to 39 on 24 threads, and the load generator's rate varied between runs from about 15,000 to 42,000 requests a second. Apart from `max-age=0` under load, the 95th-percentile discovery figures in the table varied by less than 100 ms between repetitions.
 - **The players are a script.** They follow one reload rule. A real player has its own schedule, bitrate switching and buffer policy.
 - **The load is not an audience.** Sixteen connections requesting one URL as fast as possible is a stress, not a model of viewers.
-- **One implementation, one host.** There is no network delay, loss or second cache implementation.
+- **One implementation, one host.** There is no network delay or loss. [Test 9](#test-9-a-second-implementation-apache-traffic-server) repeats this test with a second implementation.
 - **The `max-age=0` failure under load did not repeat.** It appeared in all three repetitions of the first run and none of the rerun, with a different prototype revision. Treat it as a property of that revision and those conditions.
 - **Stalls were rare except under `max-age=0` with load in the first run.** This test does not show that a finer lifetime prevents stalls in ordinary conditions.
 
+## Test 9. A second implementation: Apache Traffic Server
+
+**Question.** Do the results hold in a second cache, written separately, and in a chain that mixes the two?
+
+A prototype for [Apache Traffic Server](https://github.com/randomizedcoder/trafficserver/tree/http-cache-millisecond-freshness) implements the same companions. Its harness is the nginx one with the cache swapped; the origin is still unmodified nginx. Run on 3 December 2026. Summaries and provenance: [results/ats-2026-12-03/](results/ats-2026-12-03/).
+
+```sh
+python3 contrib/subsecond-cache/layers.py --ats PREFIX --nginx NGINX
+python3 contrib/subsecond-cache/workload.py bench --ats PREFIX --baseline PREFIX --nginx NGINX
+```
+
+**Five caches**, as Tests 1, 3 and 4. "Mixed" alternates Traffic Server and nginx caches, Traffic Server nearest the origin.
+
+| Chain | Path delay | Cache-Control | Responses | Mean | p50 | p90 | p99 | Max | Origin req/s |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Traffic Server | None | `max-age=1` | 290280 | 999.6 | 996.0 | 1801.0 | 1979.0 | 1999.0 | 0.5 |
+| Traffic Server | None | `max-age=0, max-age-ms=100` | 257461 | 54.6 | 57.0 | 91.0 | 99.0 | 99.0 | 10.0 |
+| Mixed | None | `max-age=1` | 299418 | 1018.3 | 1030.0 | 1801.0 | 1982.0 | 1999.0 | 0.5 |
+| Mixed | None | `max-age=0, max-age-ms=100` | 260544 | 53.0 | 55.0 | 89.0 | 97.0 | 100.0 | 10.0 |
+| Traffic Server | 234 ms | `max-age=1` | 425608 | 1018.0 | 1021.0 | 1708.0 | 1862.0 | 1880.0 | 0.5 |
+| Traffic Server | 234 ms | `max-age=0, max-age-ms=100` | 81 | 135.3 | 119.0 | 179.0 | 216.0 | 216.0 | 5.5 |
+| Traffic Server | 234 ms | `max-age=1` | 386567 | 1011.5 | 998.0 | 1709.0 | 1875.0 | 1956.0 | 0.5 |
+| Traffic Server | 234 ms | `max-age=0, max-age-ms=500` | 78906 | 215.5 | 218.0 | 268.0 | 279.0 | 457.0 | 1.7 |
+| Mixed | 234 ms | `max-age=1` | 265514 | 1057.4 | 1088.0 | 1724.0 | 1862.0 | 1879.0 | 0.5 |
+| Mixed | 234 ms | `max-age=0, max-age-ms=500` | 59336 | 242.3 | 243.0 | 313.0 | 349.0 | 587.0 | 1.7 |
+
+Staleness in milliseconds, one ten-second run a row. The runs with request collapsing on, and a mixed chain with nginx nearest the origin, are in the results directory; they do not change the picture.
+
+- **The fine path agrees with nginx.** 55 ms on average at 100 ms against 48 ms, and 216 ms at 500 ms over the delayed path against 208 ms.
+- **No response on loopback was older than its lifetime.** The oldest was 99 ms, and 100 ms in the mixed chain. nginx alone gave 111 ms and 181 ms.
+- **The two implementations interoperate.** Each accepted the other's `Age` and `Age-Ms` in both orders. The mixed chain at 500 ms had one response 587 ms old at delivery; staleness here includes time in flight and time spent waiting, and the cause was not isolated.
+- **One origin request per lifetime, without a lock.** Ten a second at 100 ms, where nginx sent 23 to 36. Why Traffic Server did not send concurrent refreshes here was not isolated.
+- **A lifetime shorter than the path still fails.** 81 responses in ten seconds over the delayed path, as in [Test 3](#test-3-a-lifetime-shorter-than-the-path).
+- **The whole-second path still runs from 0 to 2 seconds.** Traffic Server applies upstream Age, but compares in whole seconds and treats an age equal to the lifetime as fresh. [Survey notes](survey-notes.md#apache-traffic-server)
+
+**Simulated HLS players**, as Test 8: origin, shield and edge, twenty players, three repetitions, unpaced rows.
+
+| Playlist policy | Load | Discovery p50 (ms) | Discovery p95 (ms) | Range of p95 (ms) | Stalled player-seconds | Failed reloads | Origin playlist requests per segment |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `max-age=0` | No | 458 | 962 | 870–965 | 0 | 0 | 20.0 |
+| `max-age=1` | No | 869 | 1831 | 1467–2205 | 0 | 0 | 0.5 |
+| `max-age=0, max-age-ms=200` | No | 458 | 961 | 864–965 | 0 | 0 | 4.0 |
+| 200 ms, plus `stale-while-revalidate-ms=200` | No | 682 | 961 | 864–967 | 0 | 0 | 4.0 |
+| `max-age=1, stale-while-revalidate=3` | No | 2185 | 3609 | 3484–3898 | 0.1 | 0 | 0.5 |
+| `max-age=0` | Yes | 467 | 805 | 779–827 | 0 | 0 | 973 |
+| `max-age=1` | Yes | 598 | 1571 | 1489–1575 | 0 | 0 | 0.5 |
+| `max-age=0, max-age-ms=200` | Yes | 483 | 860 | 850–921 | 0 | 0 | 5.0 |
+| 200 ms, plus `stale-while-revalidate-ms=200` | Yes | 558 | 868 | 856–982 | 0 | 0 | 7.2 |
+| `max-age=1, stale-while-revalidate=3` | Yes | 2049 | 3474 | 3420–3984 | 0.3 | 0 | 0.5 |
+
+- **200 ms found segments as soon as `max-age=0`, for a fifth of the origin requests.** 961 ms against 962 ms, and 4 requests per segment against 20. The same result as nginx.
+- **`max-age=1` took about twice as long, in a cache that applies Age.** 1831 ms, with the three repetitions between 1467 and 2205 ms. nginx gave 2077 and 2241 ms. This is the baseline Test 8 could not run, and it sits between `max-age=0` and nginx, nearer nginx.
+- **Under load, 200 ms cost the origin 5 requests per segment.** `max-age=0` cost 973, and held the load generator to about 1000 requests a second against 20,000. nginx at 200 ms cost 42 to 45; every Traffic Server scenario here makes requests wait for a refresh in progress, which nginx's lock does not do.
+- **The stale window gained nothing here.** Discovery and origin requests were no better than 200 ms alone. In Traffic Server the window comes from a plugin that refreshes with a separate request.
+- **A whole-second stale window made discovery worse.** `max-age=1, stale-while-revalidate=3` took 3609 ms, with 222 to 275 late segment downloads a run. Three seconds is the shortest window the unmodified plugin honours.
+- **An older cache in the path gives the fallback.** With an unmodified Traffic Server as the shield, `max-age=0, max-age-ms=200` behaved as `max-age=0`: 962 ms and 20 requests per segment. `max-age=1, max-age-ms=200` took 2113 ms. One run each.
+
+**Limits.**
+
+- **One host, one run of each layered row, three of each player row.** Load average 14 when the player runs started and 5 when they ended.
+- **Both prototypes have one author.** They share no code, but they share a reading of the draft. Agreement between them is weaker evidence than agreement between independent implementers.
+- **Not a clean-commit benchmark.** The Traffic Server prototype was built from a working tree before it was committed; see the results README.
+- **Tests 2 and 5 to 7 were not repeated** with Traffic Server.
+
 ## What these tests do not show
 
-- **A conforming whole-second baseline.** RFC 9111 already counts upstream age and request delay, and does not grant a new lifetime at every cache. Stock nginx does not apply Age, so these runs cannot show what truncating Age to whole seconds costs between caches that do. That needs a second implementation, with the age each tier sent and received logged.
-- **Caches with independent clocks and demand.** All five processes share one clock and one implementation.
+- **Age truncation in isolation.** Traffic Server applies upstream Age, and Test 9 gives its whole-second figures. No run logs the age each tier sent and received, or holds the lifetime at one second while changing only the accounting, as Test 5 does for nginx.
+- **Caches with independent clocks and demand.** Every process shares one clock.
 - **Clock steps.** The prototype drops a fine entry when the wall clock steps by more than 10 ms, on suspend and on reboot. From the later revision an entry is kept across a restart of nginx. The comparison has unit tests and the restart has an integration test. No run here steps a real clock.
 - **Real players.** Tests 1 to 7 model no player. Test 8 uses scripted players on loopback. Whether sooner playlist updates reduce stalls on real devices and networks is still to be measured.
 - **Real networks.** The delays are fixed and illustrative. There is no loss, jitter or congestion.
-- **Other implementations.** Every cache is the same nginx prototype. Mixed deployments are covered by the prototype's [integration tests](https://github.com/randomizedcoder/nginx-tests/tree/http-cache-millisecond-freshness), not here.
-- **Repeatability.** Tests 1–7 report single runs per row, not confidence intervals. Test 8 reports medians of three repetitions per scenario, with a per-run p95 range. Its two mixed-version smoke runs have one repetition each. No statistical confidence interval or production variability estimate is claimed.
+- **Independent implementations.** Tests 1 to 8 use the nginx prototype alone. Test 9 adds Traffic Server and chains mixing the two, both by the same author. An older cache inside a supporting path is covered by Test 7 and by each prototype's integration tests.
+- **Repeatability.** Tests 1–7 report single runs per row, not confidence intervals. Test 8 reports medians of three repetitions per scenario, with a per-run p95 range. Its two mixed-version smoke runs have one repetition each. Test 9 has one run of each layered row and three of each player row. No statistical confidence interval or production variability estimate is claimed.

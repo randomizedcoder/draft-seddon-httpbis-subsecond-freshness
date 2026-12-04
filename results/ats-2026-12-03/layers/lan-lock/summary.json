@@ -1,0 +1,57 @@
+{
+  "layers": 5,
+  "seconds": 10,
+  "connections": 4,
+  "delays_ms": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "modes": [
+    "origin",
+    "trusted",
+    "trusted",
+    "trusted",
+    "trusted"
+  ],
+  "chain": [
+    "ats",
+    "ats",
+    "ats",
+    "ats",
+    "ats"
+  ],
+  "lock": true,
+  "results": [
+    {
+      "path": "/second",
+      "policy": "max-age=1",
+      "responses": 310381,
+      "staleness_ms": {
+        "mean": 1013.3,
+        "p50": 1012.0,
+        "p90": 1805.0,
+        "p99": 1981.0,
+        "max": 1999.0
+      },
+      "origin_requests_per_second": 0.5,
+      "wrk_non_2xx": 0
+    },
+    {
+      "path": "/fine",
+      "policy": "max-age=0, max-age-ms=100",
+      "responses": 265185,
+      "staleness_ms": {
+        "mean": 55.7,
+        "p50": 58.0,
+        "p90": 91.0,
+        "p99": 99.0,
+        "max": 99.0
+      },
+      "origin_requests_per_second": 10.0,
+      "wrk_non_2xx": 0
+    }
+  ]
+}

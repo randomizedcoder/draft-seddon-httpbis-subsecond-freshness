@@ -25,29 +25,32 @@ Short on time? Read the [one-page summary](one-pager.md).
 | [format-authors.md](format-authors.md) | Short note for authors of streaming formats such as HLS and DASH |
 | [explainer.md](explainer.md) | Why the design is as it is: deployment, rollout, security, the implementation survey, browsers and alternatives |
 | [browsers.md](browsers.md) | Chromium, Firefox and WebKit in detail |
-| [prototype.md](prototype.md) | What the nginx prototype changed, its conformance gaps and notes for implementers |
+| [prototype.md](prototype.md) | What the nginx and Traffic Server prototypes changed, their conformance gaps and notes for implementers |
 | [history.md](history.md) | The whole-second unit since 1997, earlier requests for finer resolution, and hardware then and now |
-| [measurements.md](measurements.md) | Practical tests through five nginx caches and with simulated HLS players, with results |
+| [measurements.md](measurements.md) | Practical tests through five caches and with simulated HLS players, in nginx and Traffic Server, with results |
 | [precedents.md](precedents.md) | Other systems that moved to finer time resolution, with sources |
 | [results/hls-2026-11-25/README.md](results/hls-2026-11-25/README.md) | Per-run summaries behind the HLS player test |
 | [results/hls-2026-11-27/README.md](results/hls-2026-11-27/README.md) | The same test rerun with the later prototype revision |
 | [results/layers-2026-11-27/README.md](results/layers-2026-11-27/README.md) | Rerun of the five-cache tests, with and without the cache lock |
+| [results/ats-2026-12-03/README.md](results/ats-2026-12-03/README.md) | The five-cache and HLS player tests with the Traffic Server prototype |
 | [rfcs/README.md](rfcs/README.md) | Text copies of the referenced RFCs and drafts, for local searching |
 | [survey-notes.md](survey-notes.md) | The lines of source each survey claim rests on, quoted at pinned commits |
 | [survey-notes.py](survey-notes.py) | Script that generates the survey notes from clones of the projects |
 | [survey-sources.csv](survey-sources.csv) | Source files read for the implementation survey, with hashes and links |
 
-## Prototype
+## Prototypes
 
-The prototype is a fork of nginx. All the changes are on one branch in each repository.
+There are two prototypes: a fork of nginx and a fork of Apache Traffic Server. All the changes are on one branch in each repository.
 
 | Repository | Branch | Contents |
 |---|---|---|
 | [randomizedcoder/nginx](https://github.com/randomizedcoder/nginx/tree/http-cache-millisecond-freshness) | `http-cache-millisecond-freshness` | The cache changes, in `src/http` |
 | [randomizedcoder/nginx, `contrib/subsecond-cache`](https://github.com/randomizedcoder/nginx/tree/http-cache-millisecond-freshness/contrib/subsecond-cache) | `http-cache-millisecond-freshness` | How to build and run it, unit tests, known problems and the benchmark scripts |
 | [randomizedcoder/nginx-tests](https://github.com/randomizedcoder/nginx-tests/tree/http-cache-millisecond-freshness) | `http-cache-millisecond-freshness` | Integration tests, in the `proxy_cache_fine*.t` files |
+| [randomizedcoder/trafficserver](https://github.com/randomizedcoder/trafficserver/tree/http-cache-millisecond-freshness) | `http-cache-millisecond-freshness` | The cache changes, in `src/proxy/http`, and the `stale_response` plugin change |
+| [randomizedcoder/trafficserver, `contrib/subsecond-cache`](https://github.com/randomizedcoder/trafficserver/tree/http-cache-millisecond-freshness/contrib/subsecond-cache) | `http-cache-millisecond-freshness` | Settings, how to run the tests, integration tests and the benchmark scripts |
 
-To see only the prototype's changes: [nginx compare](https://github.com/randomizedcoder/nginx/compare/master...http-cache-millisecond-freshness) · [nginx-tests compare](https://github.com/randomizedcoder/nginx-tests/compare/master...http-cache-millisecond-freshness)
+To see only the prototypes' changes: [nginx compare](https://github.com/randomizedcoder/nginx/compare/master...http-cache-millisecond-freshness) · [nginx-tests compare](https://github.com/randomizedcoder/nginx-tests/compare/master...http-cache-millisecond-freshness) · [trafficserver compare](https://github.com/randomizedcoder/trafficserver/compare/master...http-cache-millisecond-freshness)
 
 ## Summary
 

@@ -1,0 +1,57 @@
+{
+  "layers": 5,
+  "seconds": 10,
+  "connections": 4,
+  "delays_ms": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "modes": [
+    "origin",
+    "trusted",
+    "trusted",
+    "trusted",
+    "trusted"
+  ],
+  "chain": [
+    "ats",
+    "nginx",
+    "ats",
+    "nginx",
+    "ats"
+  ],
+  "lock": false,
+  "results": [
+    {
+      "path": "/second",
+      "policy": "max-age=1",
+      "responses": 299418,
+      "staleness_ms": {
+        "mean": 1018.3,
+        "p50": 1030.0,
+        "p90": 1801.0,
+        "p99": 1982.0,
+        "max": 1999.0
+      },
+      "origin_requests_per_second": 0.5,
+      "wrk_non_2xx": 0
+    },
+    {
+      "path": "/fine",
+      "policy": "max-age=0, max-age-ms=100",
+      "responses": 260544,
+      "staleness_ms": {
+        "mean": 53.0,
+        "p50": 55.0,
+        "p90": 89.0,
+        "p99": 97.0,
+        "max": 100.0
+      },
+      "origin_requests_per_second": 10.0,
+      "wrk_non_2xx": 0
+    }
+  ]
+}

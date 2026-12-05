@@ -52,6 +52,10 @@ There are two prototypes: a fork of nginx and a fork of Apache Traffic Server. A
 
 To see only the prototypes' changes: [nginx compare](https://github.com/randomizedcoder/nginx/compare/master...http-cache-millisecond-freshness) · [nginx-tests compare](https://github.com/randomizedcoder/nginx-tests/compare/master...http-cache-millisecond-freshness) · [trafficserver compare](https://github.com/randomizedcoder/trafficserver/compare/master...http-cache-millisecond-freshness)
 
+Each branch also has a pull request against its own fork's `master`, for reading and commenting on the diff. They are not for merging and are not proposed to the upstream projects: [nginx #13](https://github.com/randomizedcoder/nginx/pull/13) · [nginx-tests #1](https://github.com/randomizedcoder/nginx-tests/pull/1) · [trafficserver #1](https://github.com/randomizedcoder/trafficserver/pull/1)
+
+Lifetime jitter and the age on a 304 are on a second branch, `cache-fine-jitter`, in each repository, with a pull request against the branch above that shows only those changes: [nginx #14](https://github.com/randomizedcoder/nginx/pull/14) · [nginx-tests #2](https://github.com/randomizedcoder/nginx-tests/pull/2) · [trafficserver #2](https://github.com/randomizedcoder/trafficserver/pull/2)
+
 ## Summary
 
 - **Problem.** HTTP expresses freshness and age in whole seconds. An origin can choose immediate staleness or a full second, with nothing in between.

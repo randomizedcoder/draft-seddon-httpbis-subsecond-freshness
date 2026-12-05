@@ -1,0 +1,21 @@
+{
+  "shield": "none",
+  "edge": "nginx",
+  "edges": 10,
+  "policy": "max-age=0, max-age-ms=500",
+  "jitter_percent": 10,
+  "both": true,
+  "lock": false,
+  "seconds": 10,
+  "window_ms": 10,
+  "edge_requests": {
+    "requests": 198,
+    "requests_per_second": 19.8,
+    "largest_group": 8,
+    "bins_with_requests": 166,
+    "bin_p50": 1.0,
+    "bin_p90": 2.0,
+    "bin_p99": 3.0
+  },
+  "origin_requests_per_second": 19.8
+}

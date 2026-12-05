@@ -1,6 +1,6 @@
 # Practical tests of millisecond freshness
 
-Dave Seddon · Companion to the [explainer](explainer.md) and the [Internet-Draft](draft-seddon-httpbis-subsecond-freshness.md)
+Dave Seddon · Companion to the [explainer](explainer.md) and the [Internet-Draft](../draft-seddon-httpbis-subsecond-freshness.md)
 
 These tests run the [nginx prototype](https://github.com/randomizedcoder/nginx/tree/http-cache-millisecond-freshness) as a chain of five caches on one machine and measure how old a response is when it leaves the last cache. Anyone with Nix can repeat them in about 15 seconds each. [Test 8](#test-8-simulated-hls-players) adds simulated HLS players and takes about an hour. [Test 9](#test-9-a-second-implementation-apache-traffic-server) repeats the main runs with a second prototype, for Apache Traffic Server. [Test 10](#test-10-varying-the-lifetime-sent) measures a sender that varies the lifetime it sends.
 
@@ -79,7 +79,7 @@ Tests 2, 5, 6 and 7 have not been rerun.
 | Test 8 | nginx branch based on `9198f9a28f58b8afc8c06817f51175b4fbeea786`, with a local `workload.py` change that records failed reloads and resumes completed scenarios. The matching nginx-tests revision is `6b2428453fe42934193e7c8b04391ed30f27d768`. This is not a clean-source benchmark. |
 
 The Test 8 summaries are published in
-[results/hls-2026-11-25/](results/hls-2026-11-25/): `comparison.csv`
+[results/hls-2026-11-25/](../results/hls-2026-11-25/): `comparison.csv`
 contains the scenario medians, and each scenario directory contains that
 run's `summary.json`. The per-event records, tier configurations, access
 logs, `wrk` output and invocation logs are retained locally and are not
@@ -94,7 +94,7 @@ runs; they do not represent 50 independent repetitions of one comparison.
 ### Rerun of 27 November 2026
 
 - **What.** Tests 1, 3 and 4, each also with `proxy_cache_lock on`, and all of Test 8.
-- **Summaries.** [results/layers-2026-11-27/](results/layers-2026-11-27/) and [results/hls-2026-11-27/](results/hls-2026-11-27/). Each README records the source, lock file hash and host.
+- **Summaries.** [results/layers-2026-11-27/](../results/layers-2026-11-27/) and [results/hls-2026-11-27/](../results/hls-2026-11-27/). Each README records the source, lock file hash and host.
 - **Host.** The same machine, not idle: load average 19 to 47 during the layer runs and 6 to 48 during Test 8, on 24 threads.
 - **First figures kept.** The tables and text of each test are the first runs. The rerun is given under each as a separate table.
 
@@ -215,7 +215,7 @@ Rerun, 27 November:
 - **Every request travels the whole chain.** Four connections completed 164 requests in ten seconds, each waiting for the round trip.
 - **The responses are recent but few.** They are about 125 ms old, close to the one-way delay, and already beyond the 100 ms freshness lifetime. The last cache cannot reuse them as fresh.
 - **Forwarding is different from reuse.** A response obtained for the current request can arrive after its freshness budget is spent. These results illustrate the cost of a short lifetime; they do not prove a strict 100 ms delivery-age guarantee.
-- **The [draft](draft-seddon-httpbis-subsecond-freshness.md) covers this** in its "Choosing a Lifetime" section: the round trip to the origin is the practical floor.
+- **The [draft](../draft-seddon-httpbis-subsecond-freshness.md) covers this** in its "Choosing a Lifetime" section: the round trip to the origin is the practical floor.
 
 ## Test 4. A lifetime longer than the path
 
@@ -400,7 +400,7 @@ Rerun, 27 November, with the later prototype revision:
 
 **Question.** Do the results hold in a second cache, written separately, and in a chain that mixes the two?
 
-A prototype for [Apache Traffic Server](https://github.com/randomizedcoder/trafficserver/tree/http-cache-millisecond-freshness) implements the same companions. Its harness is the nginx one with the cache swapped; the origin is still unmodified nginx. Run on 3 December 2026. Summaries and provenance: [results/ats-2026-12-03/](results/ats-2026-12-03/).
+A prototype for [Apache Traffic Server](https://github.com/randomizedcoder/trafficserver/tree/http-cache-millisecond-freshness) implements the same companions. Its harness is the nginx one with the cache swapped; the origin is still unmodified nginx. Run on 3 December 2026. Summaries and provenance: [results/ats-2026-12-03/](../results/ats-2026-12-03/).
 
 ```sh
 python3 contrib/subsecond-cache/layers.py --ats PREFIX --nginx NGINX
@@ -429,7 +429,7 @@ Staleness in milliseconds, one ten-second run a row. The runs with request colla
 - **The two implementations interoperate.** Each accepted the other's `Age` and `Age-Ms` in both orders. The mixed chain at 500 ms had one response 587 ms old at delivery; staleness here includes time in flight and time spent waiting, and the cause was not isolated.
 - **One origin request per lifetime, without a lock.** Ten a second at 100 ms, where nginx sent 23 to 36. Why Traffic Server did not send concurrent refreshes here was not isolated.
 - **A lifetime shorter than the path still fails.** 81 responses in ten seconds over the delayed path, as in [Test 3](#test-3-a-lifetime-shorter-than-the-path).
-- **The whole-second path still runs from 0 to 2 seconds.** Traffic Server applies upstream Age, but compares in whole seconds and treats an age equal to the lifetime as fresh. [Survey notes](survey-notes.md#apache-traffic-server)
+- **The whole-second path still runs from 0 to 2 seconds.** Traffic Server applies upstream Age, but compares in whole seconds and treats an age equal to the lifetime as fresh. [Survey notes](../survey/survey-notes.md#apache-traffic-server)
 
 **Simulated HLS players**, as Test 8: origin, shield and edge, twenty players, three repetitions, unpaced rows.
 
@@ -563,7 +563,7 @@ The 99th percentile of latency was between 0.96 and 1.41 ms in every round.
 - **One host, loopback, one ten-second run of each fan-out row.** Load average 4 to 14 during the fan-out runs, 7 to 12 during the cost runs and 20 to 55 during the first run.
 - **The worst case by construction.** Every edge stores its first copy at the same moment and has a request always waiting. Edges with independent demand start less aligned.
 - **Ten edges, one object, one lifetime.** No stale window, and no request collapsing in the shield. Load average 10 to 23 during the runs without a validator after the 304 change, and 17 to 31 with one.
-- **Not a clean-commit benchmark.** Both servers were built from working trees with uncommitted changes, before the variation was committed. It is now on the `cache-fine-jitter` branch of each fork ([nginx #14](https://github.com/randomizedcoder/nginx/pull/14), [trafficserver #2](https://github.com/randomizedcoder/trafficserver/pull/2)). See the [results README](results/jitter-2026-12-04/README.md).
+- **Not a clean-commit benchmark.** Both servers were built from working trees with uncommitted changes, before the variation was committed. It is now on the `cache-fine-jitter` branch of each fork ([nginx #14](https://github.com/randomizedcoder/nginx/pull/14), [trafficserver #2](https://github.com/randomizedcoder/trafficserver/pull/2)). See the [results README](../results/jitter-2026-12-04/README.md).
 - **The cost figures compare settings within one server.** The two servers were not configured alike and are not compared with each other.
 - **Clients are not measured.** A player reloads on the playlist's schedule; this test counts cache validations only.
 - **The use after an error response is not measured.**

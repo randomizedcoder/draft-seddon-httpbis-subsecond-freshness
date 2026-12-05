@@ -1,6 +1,6 @@
 # Notes from the prototypes
 
-Dave Seddon · Companion to the [explainer](explainer.md) and the [Internet-Draft](draft-seddon-httpbis-subsecond-freshness.md)
+Dave Seddon · Companion to the [explainer](explainer.md) and the [Internet-Draft](../draft-seddon-httpbis-subsecond-freshness.md)
 
 A prototype for nginx implements the companions for ordinary Cache-Control. It is the `http-cache-millisecond-freshness` branch of a fork. [Branch](https://github.com/randomizedcoder/nginx/tree/http-cache-millisecond-freshness) · [Build and demo](https://github.com/randomizedcoder/nginx/tree/http-cache-millisecond-freshness/contrib/subsecond-cache) · [Integration tests, on a matching branch of an nginx-tests fork](https://github.com/randomizedcoder/nginx-tests/tree/http-cache-millisecond-freshness)
 

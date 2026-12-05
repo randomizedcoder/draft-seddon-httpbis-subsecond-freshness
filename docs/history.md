@@ -1,6 +1,6 @@
 # Streaming and historical context
 
-Dave Seddon · Companion to the [explainer](explainer.md) and the [Internet-Draft](draft-seddon-httpbis-subsecond-freshness.md)
+Dave Seddon · Companion to the [explainer](explainer.md) and the [Internet-Draft](../draft-seddon-httpbis-subsecond-freshness.md)
 
 Where the whole-second unit came from, who has asked for finer resolution, and how hardware and links have changed since 1997.
 

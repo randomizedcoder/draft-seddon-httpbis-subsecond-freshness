@@ -1,6 +1,6 @@
 # For authors of streaming formats: HTTP cannot carry the playlist lifetime HLS recommends
 
-Dave Seddon · [One-page summary](one-pager.md) · [Internet-Draft](draft-seddon-httpbis-subsecond-freshness.md) · [Measurements](measurements.md)
+Dave Seddon · [One-page summary](one-pager.md) · [Internet-Draft](../draft-seddon-httpbis-subsecond-freshness.md) · [Measurements](measurements.md)
 
 ## HLS
 

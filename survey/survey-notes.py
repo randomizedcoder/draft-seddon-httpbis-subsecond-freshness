@@ -329,7 +329,7 @@ INTRO = """\
 # Implementation survey: reading notes
 
 These notes back the survey table in the draft and in
-[explainer.md](explainer.md#what-implementations-do-today). They show,
+[explainer.md](../docs/explainer.md#what-implementations-do-today). They show,
 for each implementation, the lines the claims rest on.
 
 ## How the reading was done

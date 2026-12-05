@@ -1,15 +1,15 @@
 # Finer resolution for HTTP durations
 
-Dave Seddon · Discussion proposal for the HTTP Working Group · [Internet-Draft source](draft-seddon-httpbis-subsecond-freshness.md)
+Dave Seddon · Discussion proposal for the HTTP Working Group · [Internet-Draft source](../draft-seddon-httpbis-subsecond-freshness.md)
 
 This page gives the reasons for the design: what it is for, how it rolls out, what can go wrong and what it asks of browsers. The rules themselves are in the draft.
 
 | If you want | Read |
 |---|---|
 | The case in two minutes | [one-pager.md](one-pager.md) |
-| The wire rules and registrations | [The Internet-Draft](draft-seddon-httpbis-subsecond-freshness.md) |
+| The wire rules and registrations | [The Internet-Draft](../draft-seddon-httpbis-subsecond-freshness.md) |
 | Test methods and results | [measurements.md](measurements.md) |
-| The source lines behind the survey | [survey-notes.md](survey-notes.md) |
+| The source lines behind the survey | [survey-notes.md](../survey/survey-notes.md) |
 | Each browser engine in detail | [browsers.md](browsers.md) |
 | The nginx prototype and its conformance gaps | [prototype.md](prototype.md) |
 | History, and earlier requests for finer resolution | [history.md](history.md) |
@@ -105,7 +105,7 @@ Limits of the survey:
 - **Not read.** HTTP/2 and HTTP/3 timestamps in Chromium, memory caches in Firefox other than the style sheet cache, storage back ends in Envoy and Souin, and how each cache treats a response once its `max-age` has been ignored.
 - **Not confirmed.** Whether Fastly's cache honours a sub-second lifetime. The CDN figures come from public documentation only.
 
-The commit read for each project, and the lines each entry rests on, are quoted in [survey-notes.md](survey-notes.md). Each file read and its SHA-256 are in [survey-sources.csv](survey-sources.csv). [Browsers](#browsers) has more on the three engines.
+The commit read for each project, and the lines each entry rests on, are quoted in [survey-notes.md](../survey/survey-notes.md). Each file read and its SHA-256 are in [survey-sources.csv](../survey/survey-sources.csv). [Browsers](#browsers) has more on the three engines.
 
 ## Proposed wire format
 
@@ -359,7 +359,7 @@ We recommend leaving the draft as is and asking the browser teams whether they w
 
 Per-tier age, validation outcomes and playlist discovery times would help quantify the effect on players.
 
-The [Internet-Draft](draft-seddon-httpbis-subsecond-freshness.md) specifies the grammar, ranges, duplicate handling and registration of the names. [RFC 9111 §5.2.4](https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.4) · [IANA HTTP field registry](https://www.iana.org/assignments/http-fields/)
+The [Internet-Draft](../draft-seddon-httpbis-subsecond-freshness.md) specifies the grammar, ranges, duplicate handling and registration of the names. [RFC 9111 §5.2.4](https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.4) · [IANA HTTP field registry](https://www.iana.org/assignments/http-fields/)
 
 ## Acknowledgements
 

@@ -7,13 +7,12 @@ Only this guide and the draft repository's contents are versioned here.
 
 Start with the [draft README](README.md) or the [one-page summary](one-pager.md).
 Published measurements and retained result summaries live in this repository.
-The surrounding workspace's current notes are in `http_rfc/HANDOFF.md`.
+The surrounding workspace's current notes are in `docs/handoff.md`.
 
-## Target structure
+## Structure
 
-The tree below is the target layout. The folders have not yet been moved;
-the current locations are listed underneath it. Paths in this guide are relative
-to the surrounding workspace, unless stated otherwise.
+The workspace has had this layout since 5 December 2026. Paths in this guide
+are relative to the surrounding workspace, unless stated otherwise.
 
 ```text
 http_rfc/
@@ -42,22 +41,26 @@ http_rfc/
 └── scratch/                          # Disposable builds and temporary output
 ```
 
-Currently, `nginx/`, `nginx-tests/`, `trafficserver/`, and `curl-prototype/` are at
-the workspace root. Worktrees are in `wt/`; dated benchmark and survey directories,
-working documents, build outputs, and logs also sit at the root.
+Before that date the repositories, worktrees (`wt/`), dated benchmark and survey
+directories, working documents, build outputs, and logs all sat at the workspace
+root. The workspace `README.md` maps the old names to the new ones.
 
 ## Filing conventions
 
 - Keep each raw experiment in `runs/<experiment>-<YYYY-MM-DD>/`, with its logs,
   load records, configuration, revision identifiers, and run instructions.
-- Keep published summaries in this repository's `results/`; record the
-  corresponding raw run location. Retain evidence needed to reproduce claims.
+- Keep published summaries in this repository's `results/`. Where a summary is in
+  `results/<name>/`, its raw run is `runs/<name>/`; the two summaries of
+  27 November share `runs/benchmarks-2026-11-27/`. Retain evidence needed to
+  reproduce claims.
 - Keep implementation tests and benchmark scripts with their implementation,
   including the existing `contrib/subsecond-cache` directories.
 - Put rebuildable binaries, build trees, and temporary mutation output in
-  `scratch/`. Retain useful mutation reports and reproduction details in `runs/`.
+  `scratch/`, which can be deleted at any time. Retain useful mutation reports
+  and reproduction details in `runs/`.
 - Give each document one authoritative home. Use lowercase, hyphenated names for
   new workspace documents, and archive superseded notes explicitly.
 - Keep the handoff short and current; put historical entries in `docs/archive/`.
-- When migrating, update links and scripts, use Git worktree move/repair commands,
-  and rebuild outputs with embedded paths. Check absolute paths in Nix recipes.
+- When moving a repository or worktree, update links and scripts, use Git worktree
+  move/repair commands, and rebuild outputs with embedded paths. Check absolute
+  paths in Nix recipes.

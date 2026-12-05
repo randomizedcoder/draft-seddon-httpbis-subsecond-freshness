@@ -1,6 +1,6 @@
 # Test 8 results: simulated HLS players, 25 November 2026
 
-Per-run summaries behind [Test 8](../../measurements.md#test-8-simulated-hls-players).
+Per-run summaries behind [Test 8](../../docs/measurements.md#test-8-simulated-hls-players).
 
 | File | Contents |
 |---|---|

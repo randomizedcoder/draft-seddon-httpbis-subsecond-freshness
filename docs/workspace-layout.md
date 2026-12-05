@@ -5,7 +5,7 @@ prototype implementations, research, and experiments. Several directories are
 separate Git repositories; preserve their histories and repository boundaries.
 Only this guide and the draft repository's contents are versioned here.
 
-Start with the [draft README](README.md) or the [one-page summary](one-pager.md).
+Start with the [draft README](../README.md) or the [one-page summary](one-pager.md).
 Published measurements and retained result summaries live in this repository.
 The surrounding workspace's current notes are in `docs/handoff.md`.
 

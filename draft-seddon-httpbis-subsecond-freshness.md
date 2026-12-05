@@ -151,7 +151,7 @@ informative:
     title: "Finer time resolution in other systems"
     author:
       - name: Dave Seddon
-    target: https://github.com/randomizedcoder/draft-seddon-httpbis-subsecond-freshness/blob/main/precedents.md
+    target: https://github.com/randomizedcoder/draft-seddon-httpbis-subsecond-freshness/blob/main/docs/precedents.md
     date: 2026-11
   WG2011:
     title: "Re: #282: Recommend minimum sizes for protocol elements"
@@ -1924,7 +1924,7 @@ requirement of the protocol. Retry-After-Ms and wait-ms are forwarded
 without being acted on.
 
 The detailed conformance and evidence table is maintained at
-<https://github.com/randomizedcoder/draft-seddon-httpbis-subsecond-freshness/blob/main/prototype.md#prototype-conformance>.
+<https://github.com/randomizedcoder/draft-seddon-httpbis-subsecond-freshness/blob/main/docs/prototype.md#prototype-conformance>.
 Reported checks and application measurements are separate from the
 specification's requirements. There is no independent-cache interoperability
 result or native curl implementation.

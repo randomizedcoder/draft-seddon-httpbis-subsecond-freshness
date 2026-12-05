@@ -1,6 +1,6 @@
 # Lifetime variation results, 4 December 2026
 
-Summaries behind [Test 10](../../measurements.md#test-10-varying-the-lifetime-sent): how closely in time ten edge caches validate one response, with and without a sender that varies the lifetime it sends, and what the variation costs the sender.
+Summaries behind [Test 10](../../docs/measurements.md#test-10-varying-the-lifetime-sent): how closely in time ten edge caches validate one response, with and without a sender that varies the lifetime it sends, and what the variation costs the sender.
 
 | Path | Contents |
 |---|---|

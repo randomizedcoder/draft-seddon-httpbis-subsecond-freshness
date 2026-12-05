@@ -1,6 +1,6 @@
 # Traffic Server results, 3 December 2026
 
-Summaries behind [Test 9](../../measurements.md#test-9-a-second-implementation-apache-traffic-server): the layered runs and the simulated HLS players, with a prototype for Apache Traffic Server in place of the nginx one.
+Summaries behind [Test 9](../../docs/measurements.md#test-9-a-second-implementation-apache-traffic-server): the layered runs and the simulated HLS players, with a prototype for Apache Traffic Server in place of the nginx one.
 
 | Path | Contents |
 |---|---|

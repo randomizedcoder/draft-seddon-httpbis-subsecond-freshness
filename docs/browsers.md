@@ -1,10 +1,10 @@
 # Browsers, engine by engine
 
-Dave Seddon · Companion to the [explainer](explainer.md#browsers) and the [Internet-Draft](draft-seddon-httpbis-subsecond-freshness.md)
+Dave Seddon · Companion to the [explainer](explainer.md#browsers) and the [Internet-Draft](../draft-seddon-httpbis-subsecond-freshness.md)
 
 The explainer has the summary across the three engines, the likely objections and the open question. This page has the detail for each engine.
 
-The facts were read from each engine's source tree on 24 November 2026. They are a source read, not a test. Items we could not confirm are marked. The lines behind the survey table, at pinned commits, are quoted in [survey-notes.md](survey-notes.md).
+The facts were read from each engine's source tree on 24 November 2026. They are a source read, not a test. Items we could not confirm are marked. The lines behind the survey table, at pinned commits, are quoted in [survey-notes.md](../survey/survey-notes.md).
 
 ## Chromium
 

@@ -2,7 +2,7 @@
 
 This is the working area for the individual Internet-Draft, "Millisecond Resolution for HTTP Durations".
 
-Short on time? Read the [one-page summary](one-pager.md).
+Short on time? Read the [one-page summary](docs/one-pager.md).
 
 ## Executive summary
 
@@ -13,7 +13,7 @@ Short on time? Read the [one-page summary](one-pager.md).
 - **Elsewhere.** Newer protocols count in milliseconds from the start: QUIC, and Media over QUIC Transport, which is designed for live media and gives its cache duration in milliseconds.
 - **Stale-while-revalidate.** Production configurations add a stale window so that a cache keeps answering while it refreshes. Its smallest value above zero is also one second, so the same gap applies to it.
 - **The proposal.** Millisecond resolution for HTTP cache lifetimes, stale windows and age, as companion fields. It is backwards compatible: older caches ignore the companions and apply the whole-second values as they do today.
-- **Evidence.** In a test with twenty simulated players, a 200 ms lifetime delivered new segments as soon as `max-age=0` did, for a fifth of the origin playlist requests. Under load, adding a 200 ms stale window cut origin requests from about 42 per segment to 5. [Measurements](measurements.md)
+- **Evidence.** In a test with twenty simulated players, a 200 ms lifetime delivered new segments as soon as `max-age=0` did, for a fifth of the origin playlist requests. Under load, adding a 200 ms stale window cut origin requests from about 42 per segment to 5. [Measurements](docs/measurements.md)
 - **Aim.** Bring HTTP caching up to date, so that HTTP stays a good choice for live and fast-changing content.
 
 ## Contents
@@ -21,23 +21,23 @@ Short on time? Read the [one-page summary](one-pager.md).
 | Document | What it is |
 |---|---|
 | [draft-seddon-httpbis-subsecond-freshness.md](draft-seddon-httpbis-subsecond-freshness.md) | The Internet-Draft source |
-| [one-pager.md](one-pager.md) | One-page summary for operators and CDN engineers |
-| [format-authors.md](format-authors.md) | Short note for authors of streaming formats such as HLS and DASH |
-| [explainer.md](explainer.md) | Why the design is as it is: deployment, rollout, security, the implementation survey, browsers and alternatives |
-| [browsers.md](browsers.md) | Chromium, Firefox and WebKit in detail |
-| [prototype.md](prototype.md) | What the nginx and Traffic Server prototypes changed, their conformance gaps and notes for implementers |
-| [history.md](history.md) | The whole-second unit since 1997, earlier requests for finer resolution, and hardware then and now |
-| [measurements.md](measurements.md) | Practical tests through five caches and with simulated HLS players, in nginx and Traffic Server, with results |
-| [precedents.md](precedents.md) | Other systems that moved to finer time resolution, with sources |
+| [one-pager.md](docs/one-pager.md) | One-page summary for operators and CDN engineers |
+| [format-authors.md](docs/format-authors.md) | Short note for authors of streaming formats such as HLS and DASH |
+| [explainer.md](docs/explainer.md) | Why the design is as it is: deployment, rollout, security, the implementation survey, browsers and alternatives |
+| [browsers.md](docs/browsers.md) | Chromium, Firefox and WebKit in detail |
+| [prototype.md](docs/prototype.md) | What the nginx and Traffic Server prototypes changed, their conformance gaps and notes for implementers |
+| [history.md](docs/history.md) | The whole-second unit since 1997, earlier requests for finer resolution, and hardware then and now |
+| [measurements.md](docs/measurements.md) | Practical tests through five caches and with simulated HLS players, in nginx and Traffic Server, with results |
+| [precedents.md](docs/precedents.md) | Other systems that moved to finer time resolution, with sources |
 | [results/hls-2026-11-25/README.md](results/hls-2026-11-25/README.md) | Per-run summaries behind the HLS player test |
 | [results/hls-2026-11-27/README.md](results/hls-2026-11-27/README.md) | The same test rerun with the later prototype revision |
 | [results/layers-2026-11-27/README.md](results/layers-2026-11-27/README.md) | Rerun of the five-cache tests, with and without the cache lock |
 | [results/ats-2026-12-03/README.md](results/ats-2026-12-03/README.md) | The five-cache and HLS player tests with the Traffic Server prototype |
 | [rfcs/README.md](rfcs/README.md) | Text copies of the referenced RFCs and drafts, for local searching |
-| [survey-notes.md](survey-notes.md) | The lines of source each survey claim rests on, quoted at pinned commits |
-| [survey-notes.py](survey-notes.py) | Script that generates the survey notes from clones of the projects |
-| [survey-sources.csv](survey-sources.csv) | Source files read for the implementation survey, with hashes and links |
-| [workspace-layout.md](workspace-layout.md) | Proposed layout and filing conventions for the surrounding local workspace |
+| [survey-notes.md](survey/survey-notes.md) | The lines of source each survey claim rests on, quoted at pinned commits |
+| [survey-notes.py](survey/survey-notes.py) | Script that generates the survey notes from clones of the projects |
+| [survey-sources.csv](survey/survey-sources.csv) | Source files read for the implementation survey, with hashes and links |
+| [workspace-layout.md](docs/workspace-layout.md) | Layout and filing conventions of the surrounding local workspace |
 
 ## Prototypes
 
@@ -63,13 +63,13 @@ Lifetime jitter and the age on a 304 are on a second branch, `cache-fine-jitter`
 - **Cause.** One grammar rule, `delta-seconds`, set by RFC 2068 in January 1997 and unchanged in RFC 9111 (2022). The limit is in the wire format, not in every implementation.
 - **Since 1997.** A disk of that year took about 11 ms to reach data; a current data-centre SSD is specified at 80 µs. NFS, syslog, HLS and TLS session tickets moved to finer units. IPv6 Neighbor Discovery, server-sent events, gRPC, QUIC and Media over QUIC Transport started with them. DNS, cookies and CoAP kept seconds. Chromium has compared age in microseconds since 2008 and WebKit in floating-point seconds since 2009. An appendix of the draft has the timeline and its sources.
 - **Other uses.** Live streaming is the measured case. Stock and prices in a sale, market quotations, betting odds and live scores are examples only.
-- **Today.** We read the source of eleven browser engines and caches. Chromium, WebKit, Varnish and Souin already compare age with the lifetime at sub-second resolution. Two more measure age more finely and reduce it to seconds. Five use whole seconds throughout. None can be told a sub-second lifetime in a standard way, and those that emit `Age` use whole seconds; nginx emits none. [Survey](explainer.md#what-implementations-do-today)
+- **Today.** We read the source of eleven browser engines and caches. Chromium, WebKit, Varnish and Souin already compare age with the lifetime at sub-second resolution. Two more measure age more finely and reduce it to seconds. Five use whole seconds throughout. None can be told a sub-second lifetime in a standard way, and those that emit `Age` use whole seconds; nginx emits none. [Survey](docs/explainer.md#what-implementations-do-today)
 - **Aim.** Let the wire format carry what those implementations already measure, and give the rest a defined target.
 - **Proposal.** A `delta-milliseconds` sibling, used by the companions below. Each cache counts the time already spent upstream.
 - **Scope.** Every whole-second duration in HTTP caching, plus Retry-After and Prefer `wait`.
-- **Browsers.** No change is required. A browser applies the whole-second policy, as it does today. [Browsers](explainer.md#browsers)
+- **Browsers.** No change is required. A browser applies the whole-second policy, as it does today. [Browsers](docs/explainer.md#browsers)
 - **Rollout.** Send both resolutions. Older caches use the whole-second policy. Upgraded caches require a configured supporting path and accountable elapsed time. Losing fine metadata restores the base, which can allow longer reuse. Choose that fallback deliberately.
-- **Evidence.** The nginx prototype has documented conformance gaps; the measurements are implementation-specific observations, not proof of a delivery-age bound or a gain over every conforming cache. [Conformance](prototype.md#prototype-conformance) · [Provenance](measurements.md#revisions-and-retained-results)
+- **Evidence.** The nginx prototype has documented conformance gaps; the measurements are implementation-specific observations, not proof of a delivery-age bound or a gain over every conforming cache. [Conformance](docs/prototype.md#prototype-conformance) · [Provenance](docs/measurements.md#revisions-and-retained-results)
 
 | Existing | Companion | Used in |
 |---|---|---|
@@ -105,7 +105,7 @@ Age-Ms: 175
 - MoQ relays already cache in integer milliseconds.
 - HLS and DASH over HTTP caches remain the deployed base for large live events.
 - Millisecond freshness would let those services use their existing caches closer to the same timescales. We think this would keep HTTP a practical choice for latency-sensitive delivery.
-- With simulated players, a 200 ms playlist lifetime found new segments as soon as `max-age=0`, for a fifth of the origin requests. Real players are still to be measured. [Test 8](measurements.md#test-8-simulated-hls-players) · [Per-run results](results/hls-2026-11-25/)
+- With simulated players, a 200 ms playlist lifetime found new segments as soon as `max-age=0`, for a fifth of the origin requests. Real players are still to be measured. [Test 8](docs/measurements.md#test-8-simulated-hls-players) · [Per-run results](results/hls-2026-11-25/)
 
 ## Building the draft
 

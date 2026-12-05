@@ -1,6 +1,6 @@
 # Layered simulation results, 27 November 2026
 
-Summaries behind the rerun of Tests 1, 3 and 4 in [measurements.md](../../measurements.md), and the same three with `proxy_cache_lock on`.
+Summaries behind the rerun of Tests 1, 3 and 4 in [measurements.md](../../docs/measurements.md), and the same three with `proxy_cache_lock on`.
 
 | Directory | Command, after `nix run ./contrib/subsecond-cache#layers --` | Test |
 |---|---|---|

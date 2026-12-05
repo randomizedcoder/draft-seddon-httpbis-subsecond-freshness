@@ -2,7 +2,7 @@
 
 **Today you can tell an HTTP cache "zero seconds" or "one second". This proposal lets you say "200 milliseconds", and nothing breaks on caches that do not understand it.**
 
-Dave Seddon · A proposal for the HTTP Working Group · [Internet-Draft](draft-seddon-httpbis-subsecond-freshness.md) · [Explainer](explainer.md) · [Measurements](measurements.md)
+Dave Seddon · A proposal for the HTTP Working Group · [Internet-Draft](../draft-seddon-httpbis-subsecond-freshness.md) · [Explainer](explainer.md) · [Measurements](measurements.md)
 
 ## Live video needs a lifetime HTTP cannot express
 
@@ -70,5 +70,5 @@ Twenty simulated HLS players, an nginx prototype, one-second segments:
 ## Try it, and tell us where you need it
 
 - **Run it:** `nix run .#demo` in the [nginx prototype](https://github.com/randomizedcoder/nginx/tree/http-cache-millisecond-freshness/contrib/subsecond-cache) · [tests](https://github.com/randomizedcoder/nginx-tests/tree/http-cache-millisecond-freshness)
-- **Read it:** [the draft](draft-seddon-httpbis-subsecond-freshness.md) · [the explainer](explainer.md) · [how eleven implementations behave today](survey-notes.md)
+- **Read it:** [the draft](../draft-seddon-httpbis-subsecond-freshness.md) · [the explainer](explainer.md) · [how eleven implementations behave today](../survey/survey-notes.md)
 - **Tell us:** where do your caches, or caches from different vendors, need a lifetime under a second? Open an issue, or reply on the HTTP Working Group list.

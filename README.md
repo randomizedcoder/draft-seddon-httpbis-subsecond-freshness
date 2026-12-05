@@ -37,6 +37,7 @@ Short on time? Read the [one-page summary](one-pager.md).
 | [survey-notes.md](survey-notes.md) | The lines of source each survey claim rests on, quoted at pinned commits |
 | [survey-notes.py](survey-notes.py) | Script that generates the survey notes from clones of the projects |
 | [survey-sources.csv](survey-sources.csv) | Source files read for the implementation survey, with hashes and links |
+| [workspace-layout.md](workspace-layout.md) | Proposed layout and filing conventions for the surrounding local workspace |
 
 ## Prototypes
 

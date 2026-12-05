@@ -1,0 +1,21 @@
+{
+  "shield": "ats",
+  "edge": "ats",
+  "edges": 10,
+  "policy": "max-age=0, max-age-ms=500",
+  "jitter_percent": 20,
+  "both": false,
+  "lock": false,
+  "seconds": 10,
+  "window_ms": 10,
+  "edge_requests": {
+    "requests": 653,
+    "requests_per_second": 65.3,
+    "largest_group": 23,
+    "bins_with_requests": 181,
+    "bin_p50": 1.0,
+    "bin_p90": 17.0,
+    "bin_p99": 23.0
+  },
+  "origin_requests_per_second": 3.5
+}

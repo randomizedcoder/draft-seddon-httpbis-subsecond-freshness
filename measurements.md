@@ -2,7 +2,7 @@
 
 Dave Seddon · Companion to the [explainer](explainer.md) and the [Internet-Draft](draft-seddon-httpbis-subsecond-freshness.md)
 
-These tests run the [nginx prototype](https://github.com/randomizedcoder/nginx/tree/http-cache-millisecond-freshness) as a chain of five caches on one machine and measure how old a response is when it leaves the last cache. Anyone with Nix can repeat them in about 15 seconds each. [Test 8](#test-8-simulated-hls-players) adds simulated HLS players and takes about an hour. [Test 9](#test-9-a-second-implementation-apache-traffic-server) repeats the main runs with a second prototype, for Apache Traffic Server.
+These tests run the [nginx prototype](https://github.com/randomizedcoder/nginx/tree/http-cache-millisecond-freshness) as a chain of five caches on one machine and measure how old a response is when it leaves the last cache. Anyone with Nix can repeat them in about 15 seconds each. [Test 8](#test-8-simulated-hls-players) adds simulated HLS players and takes about an hour. [Test 9](#test-9-a-second-implementation-apache-traffic-server) repeats the main runs with a second prototype, for Apache Traffic Server. [Test 10](#test-10-varying-the-lifetime-sent) measures a sender that varies the lifetime it sends.
 
 ## Summary
 
@@ -21,6 +21,8 @@ These tests run the [nginx prototype](https://github.com/randomizedcoder/nginx/t
 - **The cache lock does not collapse refreshes in nginx.** With `proxy_cache_lock on`, origin requests on the fine path were unchanged: 24.7 a second against 22.9. The lock covers an entry that does not exist yet, not one that has expired. A stale window is what collapses refreshes.
 - **A second implementation agrees.** A prototype for Apache Traffic Server gave 55 ms on average through five caches at 100 ms, against 1000 ms under `max-age=1`, and no response older than 99 ms. Chains alternating nginx and Traffic Server caches gave the same figures. [Test 9](#test-9-a-second-implementation-apache-traffic-server)
 - **A cache that applies upstream Age was still about a second behind.** Traffic Server applies Age. Its simulated players found a segment within 1831 ms at the 95th percentile under `max-age=1`, against 961 ms at 200 ms and 962 ms under `max-age=0`.
+- **Varying the lifetime at the origin spreads the caches behind it.** Ten caches that received `max-age-ms=500` sent up to 10 validations within 10 ms. With the origin lowering the value by up to 10%, the most was 4 or 5, for about 5% more requests. [Test 10](#test-10-varying-the-lifetime-sent)
+- **Lowering it at a shield does not.** Edge requests rose by 18% and 43% and the largest group did not shrink. Varying by 10% in both directions at the shield cut the largest group from 27 and 17 to 6.
 - **Not shown.** Real players and devices, and behaviour under real network conditions.
 
 | Test | Path delay | Cache-Control | Responses | Mean | p99 | Max | Origin req/s |
@@ -458,6 +460,114 @@ Staleness in milliseconds, one ten-second run a row. The runs with request colla
 - **Not a clean-commit benchmark.** The Traffic Server prototype was built from a working tree before it was committed; see the results README.
 - **Tests 2 and 5 to 7 were not repeated** with Traffic Server.
 
+## Test 10. Varying the lifetime sent
+
+**Question.** Caches that are sent the same lifetime at the same moment all validate at the same moment. Does a sender that varies the lifetime spread them, and what does it cost?
+
+Both prototypes can vary the millisecond lifetimes in each `Cache-Control` they send, by a percentage, with one random number for each response. The stored response is not changed. The whole-second directives, `Age` and `Age-Ms` are not varied.
+
+- **Lowering** sends a value between the lifetime less the percentage and the lifetime.
+- **Both directions** sends a value up to the percentage above the lifetime as well.
+- **With an age.** A response sent with an age is lowered by a share of the lifetime minus that age, so that it never arrives already stale.
+
+| Server | Setting |
+|---|---|
+| nginx | `cache_fine_jitter 10%;` or `cache_fine_jitter 10% both;` |
+| Traffic Server | `proxy.config.http.cache.fine_jitter: 10`, `proxy.config.http.cache.fine_jitter_both: 1` |
+
+**Setup.** Ten edge caches side by side, each with one `wrk` connection, so each edge asks again as soon as its copy expires. The origin sends `max-age=0, max-age-ms=500`. It answers `no-store` until every edge is being polled, so all ten store their first copy at the same moment, as after a publication, a purge or a restart. The log of the server the edges talk to gives the arrival time of each request, for ten seconds.
+
+```sh
+python3 contrib/subsecond-cache/fanout.py --ats PREFIX --nginx NGINX \
+    --nginx-fine NGINX_FINE --shield none|nginx|ats --edge nginx|ats \
+    --jitter 10 [--both]
+```
+
+**The origin varies the lifetime.** The edges hear the origin, an nginx with the setting, and receive no age.
+
+| Edges | Setting | Requests/s | Most in any 10 ms | 10 ms intervals with a request |
+|---|---|---:|---:|---:|
+| nginx | Off | 20.0 | 10 | 34 |
+| nginx | 10%, lowering | 21.0 | 4 | 162 |
+| nginx | 20%, lowering | 21.9 | 3 | 189 |
+| nginx | 10%, both directions | 19.8 | 3 | 177 |
+| Traffic Server | Off | 20.0 | 10 | 20 |
+| Traffic Server | 10%, lowering | 20.8 | 5 | 161 |
+| Traffic Server | 20%, lowering | 21.9 | 3 | 193 |
+| Traffic Server | 10%, both directions | 20.2 | 3 | 177 |
+
+- **Without variation the ten edges stayed together.** Twenty requests a second arrived in 20 to 34 intervals of 10 ms, up to ten in one.
+- **Lowering by up to 10% spread them.** At most 4 or 5 in any 10 ms, over about 160 intervals.
+- **The cost of lowering is the shorter average lifetime.** 4% to 5% more requests at 10%, and 10% more at 20%.
+- **Both directions kept the request rate.**
+
+**A shield varies the lifetime.** The edges hear a shield cache of the same kind, which hears the origin. The shield's copy has an age, and the edges are configured to trust it.
+
+| Shield and edges | Setting | Edge requests/s | Most in any 10 ms | Origin requests/s |
+|---|---|---:|---:|---:|
+| nginx | Off | 44.9 | 27 | 13.0 |
+| nginx | 10%, lowering | 53.0 | 25 | 19.6 |
+| nginx | 20%, lowering | 62.4 | 25 | 16.9 |
+| nginx | 10%, both directions | 29.1 | 6 | 2.1 |
+| Traffic Server | Off | 38.5 | 17 | 4.4 |
+| Traffic Server | 10%, lowering | 55.1 | 20 | 3.9 |
+| Traffic Server | 20%, lowering | 66.4 | 22 | 3.1 |
+| Traffic Server | 10%, both directions | 29.6 | 6 | 2.0 |
+
+- **Lowering at a shield cost requests and did not spread the edges.** 18% and 43% more edge requests at 10%, and the largest group was 25 against 27, and 20 against 17. The likely reason: an edge that expires early is given the shield's same copy with a greater age, and expires with the others when that copy does. No run logged the ages to confirm it.
+- **Both directions did spread them.** The largest group fell to 6 and edge requests fell by a third and a quarter.
+- **A raised value is longer than the origin sent.** A cache may send one only where its operator also sets the origin policy.
+- **Without variation, edges behind a shield already asked more often.** 38 to 45 requests a second, against 20 at the origin. The cause was not isolated.
+- **The nginx shield sent its origin 13 to 20 requests a second** for a lifetime that needs two, without a cache lock or a stale window, except with both directions: 2.1.
+
+**Before the age rule.** In a first run the lowering was a share of the whole lifetime, whatever the age. Late in the shield's cycle a lowered value was below the age sent, so it arrived stale and the edge asked again at once.
+
+| Shield and edges | Setting | Edge requests/s, share of the whole | Most in any 10 ms | Edge requests/s, share of what is left | Most in any 10 ms |
+|---|---|---:|---:|---:|---:|
+| nginx | 10%, lowering | 240.5 | 147 | 53.0 | 25 |
+| nginx | 20%, lowering | 352.9 | 177 | 62.4 | 25 |
+| Traffic Server | 10%, lowering | 230.6 | 140 | 55.1 | 20 |
+| Traffic Server | 20%, lowering | 324.8 | 173 | 66.4 | 22 |
+
+**With validation.** In the runs above the origin's response has no validator, so every refresh is a full fetch and no 304 is exchanged. The shield rows were run again after both prototypes were changed to put the age on a 304 and to keep a stored age across a 304 without one: once as above, and once with an `ETag` on the object (`--validator`), so that an edge whose copy expires early validates it against the shield.
+
+| Shield and edges | Setting | No validator: edge requests/s | Most in any 10 ms | With `ETag`: edge requests/s | Most in any 10 ms |
+|---|---|---:|---:|---:|---:|
+| nginx | Off | 48.6 | 30 | 53.4 | 33 |
+| nginx | 10%, lowering | 56.7 | 25 | 57.3 | 25 |
+| nginx | 20%, lowering | 66.9 | 29 | 69.2 | 30 |
+| nginx | 10%, both directions | 30.8 | 7 | 28.4 | 6 |
+| Traffic Server | Off | 36.8 | 17 | 37.5 | 14 |
+| Traffic Server | 10%, lowering | 56.5 | 21 | 57.0 | 22 |
+| Traffic Server | 20%, lowering | 65.3 | 23 | 66.3 | 23 |
+| Traffic Server | 10%, both directions | 30.0 | 6 | 30.5 | 6 |
+
+- **Validation changed nothing here.** With or without a validator the figures match the first table to within the variation between runs. The conclusions about lowering and both directions stand.
+- **A 304 without an age is a different fault, and it was found by hand.** Unmodified Traffic Server puts no `Age` on a 304 it answers from a stored response. With the origin sending `max-age=2, max-age-ms=2000` and a Traffic Server shield lowering the lifetime by up to half, a Traffic Server edge took the shield's 304 as a new response and the origin was asked 4.5 s apart. An nginx edge sent one response with no `Age` and then fetched in full. After the change, in all four pairings of the two servers every response carried `Age`, the ages ran without a reset, and the origin was asked every 2.0 s. One run of each; the same check is now a row in each prototype's integration tests.
+
+**Cost in the sender.** One cache serving hits to 32 `wrk` connections for ten seconds, six rounds of each setting in turn, 10%. The response carries one millisecond lifetime and one millisecond stale window, so each response sent is rewritten.
+
+| Server | Setting | Median requests/s | Range | Against off |
+|---|---|---:|---:|---:|
+| nginx | Off | 46,456 | 45,760–47,656 | |
+| nginx | Lowering | 44,988 | 44,811–45,351 | −3.2% |
+| nginx | Both directions | 45,533 | 45,023–46,153 | −2.0% |
+| Traffic Server | Off | 124,561 | 122,941–125,070 | |
+| Traffic Server | Lowering | 117,872 | 114,368–118,966 | −5.4% |
+| Traffic Server | Both directions | 117,690 | 113,309–119,903 | −5.5% |
+
+The 99th percentile of latency was between 0.96 and 1.41 ms in every round.
+
+**Limits.**
+
+- **One host, loopback, one ten-second run of each fan-out row.** Load average 4 to 14 during the fan-out runs, 7 to 12 during the cost runs and 20 to 55 during the first run.
+- **The worst case by construction.** Every edge stores its first copy at the same moment and has a request always waiting. Edges with independent demand start less aligned.
+- **Ten edges, one object, one lifetime.** No stale window, and no request collapsing in the shield. Load average 10 to 23 during the runs without a validator after the 304 change, and 17 to 31 with one.
+- **Not a clean-commit benchmark.** Both servers were built from working trees with uncommitted changes, before the variation was committed. It is now on the `cache-fine-jitter` branch of each fork ([nginx #14](https://github.com/randomizedcoder/nginx/pull/14), [trafficserver #2](https://github.com/randomizedcoder/trafficserver/pull/2)). See the [results README](results/jitter-2026-12-04/README.md).
+- **The cost figures compare settings within one server.** The two servers were not configured alike and are not compared with each other.
+- **Clients are not measured.** A player reloads on the playlist's schedule; this test counts cache validations only.
+- **The use after an error response is not measured.**
+
 ## What these tests do not show
 
 - **Age truncation in isolation.** Traffic Server applies upstream Age, and Test 9 gives its whole-second figures. No run logs the age each tier sent and received, or holds the lifetime at one second while changing only the accounting, as Test 5 does for nginx.
@@ -466,4 +576,4 @@ Staleness in milliseconds, one ten-second run a row. The runs with request colla
 - **Real players.** Tests 1 to 7 model no player. Test 8 uses scripted players on loopback. Whether sooner playlist updates reduce stalls on real devices and networks is still to be measured.
 - **Real networks.** The delays are fixed and illustrative. There is no loss, jitter or congestion.
 - **Independent implementations.** Tests 1 to 8 use the nginx prototype alone. Test 9 adds Traffic Server and chains mixing the two, both by the same author. An older cache inside a supporting path is covered by Test 7 and by each prototype's integration tests.
-- **Repeatability.** Tests 1–7 report single runs per row, not confidence intervals. Test 8 reports medians of three repetitions per scenario, with a per-run p95 range. Its two mixed-version smoke runs have one repetition each. Test 9 has one run of each layered row and three of each player row. No statistical confidence interval or production variability estimate is claimed.
+- **Repeatability.** Tests 1–7 report single runs per row, not confidence intervals. Test 8 reports medians of three repetitions per scenario, with a per-run p95 range. Its two mixed-version smoke runs have one repetition each. Test 9 has one run of each layered row and three of each player row. Test 10 has one run of each fan-out row and six rounds of each cost row. No statistical confidence interval or production variability estimate is claimed.

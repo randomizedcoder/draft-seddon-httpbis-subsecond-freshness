@@ -628,8 +628,16 @@ divided by 1000 and rounded down. A cache MUST NOT generate Age-Ms without
 also generating Age.
 
 These requirements apply to every response in which the cache generates an
-Age header field. That includes a 304 (Not Modified) response that the
-cache generates from a stored response.
+Age header field.
+
+A cache that generates a 304 (Not Modified) response from a stored response
+MUST generate an Age header field in it, and generates Age-Ms under the
+same conditions as in any other response from that stored response. The
+fields that {{Section 15.4.5 of RFC9110}} requires in a 304 response do not
+include Age. The recipient updates its stored response from the 304
+({{Section 4.3.4 of RFC9111}}); where the 304 carries a new Date and no
+Age, the recipient calculates an age of zero and can reuse the response
+for a whole freshness lifetime more ({{validation}}).
 
 The same applies to an implementing cache that forwards a response without
 serving it from storage and has a fine age for it. A downstream cache
@@ -878,7 +886,14 @@ milliseconds and a fine age of 1600 milliseconds satisfies
 When a stored response is updated by a 304 (Not Modified) response
 ({{Section 4.3.4 of RFC9111}}), the cache establishes a new fine age from
 the validation exchange as described in {{receive}} and {{fine-age}}. The
-previous fine age is discarded.
+previous fine age is then discarded.
+
+Where the sender of the 304 is a configured cache and the 304 gives no
+fine age, because Age-Ms is absent or the pair is not consistent
+({{receive}}), the cache MUST NOT take the validation as lowering the age
+of the stored response. It keeps the previous fine age, which continues to
+advance. The validated response can be used for the request that caused the
+validation. It is no fresher afterwards than it was before.
 
 The fine directives that apply afterwards are those in the updated stored
 response. If the 304 response replaces a field that carried a fine
@@ -1110,7 +1125,29 @@ origin policy. The variation applies to the directive: Age and Age-Ms
 are never randomised ({{generate}}). The base directive is not varied,
 so caches that apply the base are not spread. Clients that reload on an
 application schedule, such as HLS players, are affected only
-indirectly. This technique has not been measured.
+indirectly.
+
+A sender that also sends a non-zero age has only the remaining lifetime
+to vary. A lifetime lowered to the age sent, or below it, arrives
+already stale, and the recipient asks again at once. A sender can avoid
+this by lowering a lifetime by no more than a share of the lifetime
+minus the age it sends.
+
+Lowering alone at a cache does not spread that cache's recipients. Each
+recipient whose copy expires early is given the same stored response,
+with a greater age, and all of them reach the end of it together. The
+variation spreads them when it is applied where recipients receive an
+age of zero, normally the origin server, or when a cache both raises and
+lowers the value, which is the origin's decision to permit.
+
+In one test of two prototypes, ten caches received a 500 millisecond
+lifetime. From an origin server that lowered it by up to 10%, the most
+validation requests in any 10 milliseconds fell from 10 to 4 or 5, for
+about 5% more requests. From an intermediate cache that lowered it by a
+share of the remaining lifetime, requests rose by 18% and 43% and the
+largest group did not shrink. From an intermediate cache that varied it
+by 10% in both directions, the largest group fell from 27 and 17 to 6,
+with fewer requests. Each figure is one run on one host.
 
 ## Overload and Error Responses {#overload}
 
@@ -1272,6 +1309,7 @@ parts that are correct alone, which tests of single fixes do not show.
 | A request waiting for another's fetch of the same response looked again only every 500 milliseconds | With a lifetime of 200 milliseconds, the response was stale again before the waiting request saw it | Wake waiting requests when the fetch completes ({{sec-load}}) | Corrected within one worker process: waiting requests are woken when the fetch ends. A request waiting in another process looks again after 5 milliseconds, then at doubling intervals |
 | A response with a lifetime shorter than its fetch was stale when it arrived | The requests that waited for it could not use it, and each fetched in turn | Give the response a lifetime longer than the fetch, or a stale window ({{sec-load}}) | Not a defect: {{Section 4 of RFC9111}} allows a response to serve collapsed requests only where the cache may reuse it for them. With a stale window, the woken requests are all served the response while one refreshes it |
 | An entry validated with a 304 was discarded and fetched in full by the next request | Each validation cost two upstream requests | Update the stored metadata in place ({{validation}}) | Corrected where the stored fields keep their length, as one write; otherwise the entry is still discarded |
+| A 304 generated from a stored response carried no Age or Age-Ms | The recipient took the response as new. With a base of two seconds and a companion of 2000 milliseconds, a cache behind another reused a response until it was 4.5 seconds old | Send the age on a 304, and do not let a 304 without one lower a stored age ({{generate}}, {{validation}}) | Corrected in both prototypes, on their `cache-fine-jitter` branches |
 | Each fallback wrote a log line | A busy path with a bad companion filled the log | Limit the rate of the log, and keep a per-response indication | Corrected: one line a second for each reason |
 | Two configurations shared one store, one with fine age and one without | Each replaced the other's stored format, so shared responses were fetched repeatedly | Do not share a store across the two, or use one stored format | A warning when the configuration is checked |
 | Turning fine age off left every response stored with it unreadable | The whole store was fetched again | Let the whole-second code read the fine format, never past the fine deadline | Corrected: such a response is used in whole seconds and can expire up to a second early |

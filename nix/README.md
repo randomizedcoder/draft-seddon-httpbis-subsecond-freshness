@@ -7,13 +7,14 @@ nix build                 # XML, HTML and text under result/
 nix build .#site          # Pages landing page and draft downloads
 nix flake check           # Render plus links, bibliography and result formats
 nix develop               # Same tools for editing
+nix fmt                   # Format the Nix files
 ```
 
-The root flake only wires systems and outputs. `default.nix` assembles the rendering, site, checks and development shell modules. Supported systems are x86_64 Linux, aarch64 Linux and Apple Silicon. Linux is the CI build platform; the other systems require their own build verification.
+The root flake only wires systems and outputs. `default.nix` assembles the rendering, site, checks and development shell. The shell takes its tools from the render, so the two cannot differ. `nix flake check` also checks that the Nix files are formatted. Supported systems are x86_64 Linux, aarch64 Linux and Apple Silicon. Linux is the CI build platform; the other systems require their own build verification.
 
 `flake.lock` pins Nixpkgs, including kramdown-rfc and xml2rfc. The document date is explicit in the Markdown front matter. Both renderers run without network reference resolution; the build checks the bibliography manifest before rendering. A missing snapshot is an error. The installed tools and declared inputs must first be available from the Nix store or fetched by Nix.
 
-No existing `lib/`, `.refcache`, host tool installation or adjacent implementation checkout is required. Generated outputs stay untracked. While these new files are untracked, use `nix build path:.#draft` and `nix flake check path:.`; ordinary Git-backed flakes include only files known to Git. No staging is required with `path:.`.
+No existing `lib/`, `.refcache`, host tool installation or adjacent implementation checkout is required. Generated outputs stay untracked. A Git-backed flake sees only files known to Git: `git add` a new file before building, or use `nix build path:.#draft`, which reads the directory as it is.
 
 ## Updating pins and references
 
@@ -27,7 +28,7 @@ To update a reference, fetch its XML from the manifest's source into a temporary
 
 PRs and main pushes build downloadable previews with the same flake commands. Deployment is disabled until a maintainer selects GitHub Actions as the Pages source and sets the repository variable `PAGES_ENABLED` to `true`. The prepared workflow deploys only successful main pushes and grants Pages/OIDC permissions only to the deployment job. It does not submit drafts to the IETF or create releases.
 
-The landing page records the source commit in CI. Locally it identifies a working copy. Pages upload/deploy actions are pinned to [upload v3.0.1](https://github.com/actions/upload-pages-artifact/commit/56afc609e74202658d3ffba0e8f6dda462b719fa) and [deploy v4.0.5](https://github.com/actions/deploy-pages/commit/d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e).
+The landing page records the source commit, with `-dirty` appended when the tree has uncommitted changes. Pages upload/deploy actions are pinned to [upload v3.0.1](https://github.com/actions/upload-pages-artifact/commit/56afc609e74202658d3ffba0e8f6dda462b719fa) and [deploy v4.0.5](https://github.com/actions/deploy-pages/commit/d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e).
 
 ## Reference demo
 
@@ -46,4 +47,4 @@ This is one illustrative run, not a statistical benchmark. The nginx whole-secon
 
 On 6 December 2026, two clean temporary-tree renders with installed kramdown-rfc 1.7.29 and xml2rfc 3.35.0 produced byte-identical XML, HTML and text. Missing and altered bibliography snapshots were rejected. Local links, result JSON/CSV, Nix expression parsing and script syntax were checked.
 
-The editing session could not access the Nix daemon socket, so the full flake build, supported-platform builds and pinned reference-demo measurement remain unverified. CI is prepared to run the flake checks; no measurement bundle is published or claimed for the new demo yet.
+Later the same day, on x86_64 Linux, `nix flake check` passed, `nix build .#draft --rebuild` reproduced the render bit for bit, and the outputs for aarch64 Linux and Apple Silicon evaluated. Builds on those two systems and the pinned reference-demo measurement remain unverified; no measurement bundle is published or claimed for the new demo yet.

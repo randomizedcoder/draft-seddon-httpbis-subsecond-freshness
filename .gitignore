@@ -24,5 +24,9 @@ report.xml
 !requirements.txt
 !/rfcs/*.txt
 
-/result*
+# Nix build links only; not the results/ directory.
+/result
+/result-*
 /.build-home/
+# The landing page is source, not a rendered draft.
+!/nix/index.html

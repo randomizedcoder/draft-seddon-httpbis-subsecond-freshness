@@ -1,15 +1,29 @@
 { pkgs, src }:
+let
+  stem = "draft-seddon-httpbis-subsecond-freshness";
+  # The version is the document date, so the two cannot disagree.
+  dateLine = builtins.match ".*\ndate: ([0-9]{4}-[0-9]{2}-[0-9]{2})\n.*" (
+    builtins.readFile (src + "/${stem}.md")
+  );
+in
+assert pkgs.lib.assertMsg (dateLine != null) "${stem}.md needs a 'date: YYYY-MM-DD' line";
 pkgs.stdenvNoCC.mkDerivation {
   pname = "subsecond-freshness-draft";
-  version = "2026-12-06";
+  version = builtins.head dateLine;
   src = pkgs.lib.fileset.toSource {
     root = src;
     fileset = pkgs.lib.fileset.unions [
-      (src + "/draft-seddon-httpbis-subsecond-freshness.md")
-      ./references ./scripts/render.sh ./scripts/check.py
+      (src + "/${stem}.md")
+      ./references
+      ./scripts/render.sh
+      ./scripts/check.py
     ];
   };
-  nativeBuildInputs = [ pkgs.rubyPackages.kramdown-rfc2629 pkgs.xml2rfc pkgs.python3 ];
+  nativeBuildInputs = [
+    pkgs.rubyPackages.kramdown-rfc2629
+    pkgs.xml2rfc
+    pkgs.python3
+  ];
   dontConfigure = true;
   buildPhase = ''
     runHook preBuild

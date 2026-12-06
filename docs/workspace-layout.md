@@ -7,7 +7,7 @@ Only this guide and the draft repository's contents are versioned here.
 
 Start with the [draft README](../README.md) or the [one-page summary](one-pager.md).
 Published measurements and retained result summaries live in this repository.
-The surrounding workspace's current notes are in `docs/handoff.md`.
+The surrounding workspace's current notes are in its own `docs/handoff.md`, which is outside this repository.
 
 ## Structure
 

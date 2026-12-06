@@ -14,11 +14,12 @@ jobs:
       - uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24 # v31.11.1
       - run: nix flake check --no-update-lock-file
       - run: nix build .#site --no-update-lock-file
-      - name: Record source revision
+      # The flake stamps the commit into index.html; copy out of the store
+      # so that the upload steps get plain files.
+      - name: Copy the site out of the store
         run: |
           mkdir preview
           cp -L result/* preview/
-          sed -i "s/working-copy/$GITHUB_SHA/g" preview/index.html
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: draft-preview

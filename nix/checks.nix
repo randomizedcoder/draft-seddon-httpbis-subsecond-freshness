@@ -12,6 +12,14 @@ let
 in
 {
   render = draft;
+  # The committed render must be what the source builds to.
+  rendered = pkgs.runCommand "check-committed-render" { } ''
+    if ! diff -r ${site} ${src + "/rendered"} > /dev/null; then
+      echo "rendered/ is out of date: run 'nix run .#render' and commit the result" >&2
+      exit 1
+    fi
+    touch "$out"
+  '';
   site = pkgs.runCommand "check-draft-site" { nativeBuildInputs = [ pkgs.python3 ]; } ''
     python3 ${./scripts/check.py} --site ${site}
     touch "$out"

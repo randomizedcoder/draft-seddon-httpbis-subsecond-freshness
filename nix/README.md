@@ -4,17 +4,18 @@ Run from the public repository root:
 
 ```sh
 nix build                 # XML, HTML and text under result/
-nix build .#site          # Pages landing page and draft downloads
+nix run .#render          # Refresh the committed copy in rendered/
+nix build .#site          # The same files under result/, without touching rendered/
 nix flake check           # Render plus links, bibliography and result formats
 nix develop               # Same tools for editing
 nix fmt                   # Format the Nix files
 ```
 
-The root flake only wires systems and outputs. `default.nix` assembles the rendering, site, checks and development shell. The shell takes its tools from the render, so the two cannot differ. `nix flake check` also checks that the Nix files are formatted. Supported systems are x86_64 Linux, aarch64 Linux and Apple Silicon. Linux is the CI build platform; the other systems require their own build verification.
+The root flake only wires systems and outputs. `default.nix` assembles the rendering, site, checks and development shell. The shell takes its tools from the render, so the two cannot differ. `nix flake check` also checks that the Nix files are formatted. Supported systems are x86_64 Linux, aarch64 Linux and Apple Silicon. Only x86_64 Linux has been built; the other systems require their own build verification.
 
 `flake.lock` pins Nixpkgs, including kramdown-rfc and xml2rfc. The document date is explicit in the Markdown front matter. Both renderers run without network reference resolution; the build checks the bibliography manifest before rendering. A missing snapshot is an error. The installed tools and declared inputs must first be available from the Nix store or fetched by Nix.
 
-No existing `lib/`, `.refcache`, host tool installation or adjacent implementation checkout is required. Generated outputs stay untracked. A Git-backed flake sees only files known to Git: `git add` a new file before building, or use `nix build path:.#draft`, which reads the directory as it is.
+No existing `lib/`, `.refcache`, host tool installation or adjacent implementation checkout is required. The render and its landing page are committed in `rendered/` so that they can be read without building. After changing the draft source, run `nix run .#render` and commit the result with the change; `nix flake check` fails when `rendered/` differs from what the source builds to. A Git-backed flake sees only files known to Git: `git add` a new file before building, or use `nix build path:.#draft`, which reads the directory as it is.
 
 ## Updating pins and references
 
@@ -24,11 +25,20 @@ Bibliography snapshots live in `references/`; `manifest.json` records source URL
 
 To update a reference, fetch its XML from the manifest's source into a temporary file outside the repository. For a moving draft, select an explicit revision first. Review title, authors, date, target and seriesInfo; preserve its citation anchor. Replace only that snapshot and its manifest hash/source URL. Render and inspect the citation before accepting the change. A source change adding a citation must add its snapshot and manifest entry together. Change the document date intentionally when revising the draft; rendering does not advance it.
 
-## Pages and CI
+## Publishing
 
-PRs and main pushes build downloadable previews with the same flake commands. Deployment is disabled until a maintainer selects GitHub Actions as the Pages source and sets the repository variable `PAGES_ENABLED` to `true`. The prepared workflow deploys only successful main pushes and grants Pages/OIDC permissions only to the deployment job. It does not submit drafts to the IETF or create releases.
+There is no CI. Everything runs locally with the commands above.
 
-The landing page records the source commit, with `-dirty` appended when the tree has uncommitted changes. Pages upload/deploy actions are pinned to [upload v3.0.1](https://github.com/actions/upload-pages-artifact/commit/56afc609e74202658d3ffba0e8f6dda462b719fa) and [deploy v4.0.5](https://github.com/actions/deploy-pages/commit/d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e).
+GitHub Pages serves the `main` branch as it is, so the committed `rendered/` directory is the published site: the draft is at `rendered/draft-seddon-httpbis-subsecond-freshness.html`. The empty `.nojekyll` file at the repository root tells Pages to serve the files unchanged.
+
+Before merging a change to the draft source:
+
+```sh
+nix run .#render
+nix flake check
+```
+
+Commit `rendered/` with the source change. Nothing here submits drafts to the IETF or creates releases.
 
 ## Reference demo
 

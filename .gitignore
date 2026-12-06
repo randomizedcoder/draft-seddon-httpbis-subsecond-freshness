@@ -30,3 +30,5 @@ report.xml
 /.build-home/
 # The landing page is source, not a rendered draft.
 !/nix/index.html
+# The committed render, written by "nix run .#render".
+!/rendered/*

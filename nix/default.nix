@@ -1,17 +1,7 @@
-{
-  pkgs,
-  src,
-  revision,
-}:
+{ pkgs, src }:
 let
   draft = import ./render.nix { inherit pkgs src; };
-  site = import ./site.nix {
-    inherit
-      pkgs
-      draft
-      revision
-      ;
-  };
+  site = import ./site.nix { inherit pkgs draft; };
   referenceDemo = pkgs.writeShellApplication {
     name = "reference-demo";
     runtimeInputs = [
@@ -21,6 +11,19 @@ let
       pkgs.wrk
     ];
     text = ''exec python3 ${./scripts/reference-demo.py} "$@"'';
+  };
+  # Copies the built site into rendered/, the copy that is committed and
+  # that GitHub Pages serves.
+  render = pkgs.writeShellApplication {
+    name = "render";
+    text = ''
+      if [ ! -f flake.nix ] || [ ! -d rendered ]; then
+        echo "Run from the repository root" >&2
+        exit 2
+      fi
+      install -m 644 ${site}/* rendered/
+      echo "rendered/ now matches the draft source; review and commit it"
+    '';
   };
 in
 {
@@ -40,6 +43,11 @@ in
   devShells.default = pkgs.mkShell {
     inputsFrom = [ draft ];
     packages = [ pkgs.gnumake ];
+  };
+  apps.render = {
+    type = "app";
+    program = pkgs.lib.getExe render;
+    meta.description = "Write the rendered draft and landing page into rendered/ for committing";
   };
   apps.reference-demo = {
     type = "app";

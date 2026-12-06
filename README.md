@@ -8,10 +8,10 @@ An individual discussion proposal for the HTTP Working Group: express a
 while retaining a sender-chosen whole-second fallback. This is not an
 adopted WG document and has not been submitted to the datatracker.
 
-**[Read the rendered draft](https://randomizedcoder.github.io/draft-seddon-httpbis-subsecond-freshness/draft-seddon-httpbis-subsecond-freshness.html)** ·
+**[Read the rendered draft](https://randomizedcoder.github.io/draft-seddon-httpbis-subsecond-freshness/rendered/draft-seddon-httpbis-subsecond-freshness.html)** ·
 **[Two-minute summary](docs/one-pager.md)** · **[Try the demo](nix/README.md#reference-demo)**
 
-The rendered link becomes available when the prepared Pages workflow is enabled.
+The same render is committed as [plain text](rendered/draft-seddon-httpbis-subsecond-freshness.txt), with the HTML and XML beside it in `rendered/`.
 
 ```http
 Cache-Control: max-age=0, max-age-ms=200

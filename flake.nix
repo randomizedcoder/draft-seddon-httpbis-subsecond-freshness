@@ -5,7 +5,7 @@
   inputs.nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
 
   outputs =
-    { self, nixpkgs }:
+    { nixpkgs, ... }:
     let
       systems = [
         "x86_64-linux"
@@ -17,7 +17,6 @@
         import ./nix {
           pkgs = nixpkgs.legacyPackages.${system};
           src = ./.;
-          revision = self.rev or self.dirtyRev or "working-copy";
         };
       # One attribute set per output kind, each keyed by system.
       output = name: nixpkgs.lib.genAttrs systems (system: (perSystem system).${name});

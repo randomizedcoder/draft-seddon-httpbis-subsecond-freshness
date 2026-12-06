@@ -5,6 +5,10 @@ prototype implementations, research, and experiments. Several directories are
 separate Git repositories; preserve their histories and repository boundaries.
 Only this guide and the draft repository's contents are versioned here.
 
+This page is the authoritative description of the layout and the filing
+conventions. The workspace `README.md` points here and adds only local
+commands.
+
 Start with the [draft README](../README.md) or the [one-page summary](one-pager.md).
 Published measurements and retained result summaries live in this repository.
 The surrounding workspace's current notes are in its own `docs/handoff.md`, which is outside this repository.
@@ -43,7 +47,11 @@ http_rfc/
 
 Before that date the repositories, worktrees (`wt/`), dated benchmark and survey
 directories, working documents, build outputs, and logs all sat at the workspace
-root. The workspace `README.md` maps the old names to the new ones.
+root. The workspace's `docs/archive/` has a table of old and new names.
+
+Of the nginx worktrees, only `jitter` (branch `cache-fine-jitter`) holds the
+prototype. The others, and the branch checked out in `implementations/nginx/`,
+are unrelated nginx work.
 
 ## Filing conventions
 
@@ -51,8 +59,10 @@ root. The workspace `README.md` maps the old names to the new ones.
   load records, configuration, revision identifiers, and run instructions.
 - Keep published summaries in this repository's `results/`. Where a summary is in
   `results/<name>/`, its raw run is `runs/<name>/`; the two summaries of
-  27 November share `runs/benchmarks-2026-11-27/`. Retain evidence needed to
-  reproduce claims.
+  27 November share `runs/benchmarks-2026-11-27/`. `runs/README.md` lists every
+  run with its summary. Retain evidence needed to reproduce claims.
+- Keep working documents (`docs/`), `research/sources/`, raw output, generated
+  configurations and local paths out of every repository.
 - Keep implementation tests and benchmark scripts with their implementation,
   including the existing `contrib/subsecond-cache` directories.
 - Put rebuildable binaries, build trees, and temporary mutation output in

@@ -1,0 +1,18 @@
+<reference anchor="RFC2616" target="https://www.rfc-editor.org/info/rfc2616">
+  <front>
+    <title>Hypertext Transfer Protocol -- HTTP/1.1</title>
+    <author fullname="R. Fielding" initials="R." surname="Fielding"/>
+    <author fullname="J. Gettys" initials="J." surname="Gettys"/>
+    <author fullname="J. Mogul" initials="J." surname="Mogul"/>
+    <author fullname="H. Frystyk" initials="H." surname="Frystyk"/>
+    <author fullname="L. Masinter" initials="L." surname="Masinter"/>
+    <author fullname="P. Leach" initials="P." surname="Leach"/>
+    <author fullname="T. Berners-Lee" initials="T." surname="Berners-Lee"/>
+    <date month="June" year="1999"/>
+    <abstract>
+      <t>HTTP has been in use by the World-Wide Web global information initiative since 1990. This specification defines the protocol referred to as "HTTP/1.1", and is an update to RFC 2068. [STANDARDS-TRACK]</t>
+    </abstract>
+  </front>
+  <seriesInfo name="RFC" value="2616"/>
+  <seriesInfo name="DOI" value="10.17487/RFC2616"/>
+</reference>

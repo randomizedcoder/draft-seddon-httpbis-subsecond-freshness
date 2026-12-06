@@ -1,6 +1,8 @@
 # Sub-second caching for HTTP, on the caches you already run
 
-**Today you can tell an HTTP cache "zero seconds" or "one second". This proposal lets you say "200 milliseconds", and nothing breaks on caches that do not understand it.**
+**Today you can tell an HTTP cache "zero seconds" or "one second". This proposal lets you say "200 milliseconds", while other caches apply the whole-second fallback you choose.**
+
+Fine reuse requires a configured supporting path, including failover. Enable the origin-facing tier first, then downstream tiers once every upstream hop maintains fine age.
 
 Dave Seddon · A proposal for the HTTP Working Group · [Internet-Draft](../draft-seddon-httpbis-subsecond-freshness.md) · [Explainer](explainer.md) · [Measurements](measurements.md)
 
@@ -47,7 +49,7 @@ Twenty simulated HLS players, an nginx prototype, one-second segments:
 | An intermediary strips the companions | The whole-second values stay in force |
 
 - **You choose the fallback in every response.** Keep `max-age=1, stale-while-revalidate=1` as the bases and every other cache behaves exactly as it does now.
-- **No flag day.** Browsers and players need no change. You can deploy one cache tier at a time.
+- **No flag day.** Browsers and players need no change. Enable tiers from the origin outward as their complete upstream paths become supporting.
 
 ## What it asks of you
 

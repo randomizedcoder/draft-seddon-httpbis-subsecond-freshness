@@ -23,3 +23,6 @@ package-lock.json
 report.xml
 !requirements.txt
 !/rfcs/*.txt
+
+/result*
+/.build-home/

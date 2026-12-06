@@ -1,0 +1,12 @@
+<reference anchor="RFC3164" target="https://www.rfc-editor.org/info/rfc3164">
+  <front>
+    <title>The BSD Syslog Protocol</title>
+    <author fullname="C. Lonvick" initials="C." surname="Lonvick"/>
+    <date month="August" year="2001"/>
+    <abstract>
+      <t>This document describes the observed behavior of the syslog protocol. This memo provides information for the Internet community.</t>
+    </abstract>
+  </front>
+  <seriesInfo name="RFC" value="3164"/>
+  <seriesInfo name="DOI" value="10.17487/RFC3164"/>
+</reference>

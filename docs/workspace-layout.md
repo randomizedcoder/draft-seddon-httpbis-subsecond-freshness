@@ -1,5 +1,7 @@
 # Workspace layout
 
+Maintainer guidance for the surrounding local workspace. A public clone does not need this layout.
+
 The local `http_rfc/` workspace holds this Internet-Draft repository alongside
 prototype implementations, research, and experiments. Several directories are
 separate Git repositories; preserve their histories and repository boundaries.

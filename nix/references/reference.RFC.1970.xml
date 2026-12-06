@@ -1,0 +1,14 @@
+<reference anchor="RFC1970" target="https://www.rfc-editor.org/info/rfc1970">
+  <front>
+    <title>Neighbor Discovery for IP Version 6 (IPv6)</title>
+    <author fullname="T. Narten" initials="T." surname="Narten"/>
+    <author fullname="E. Nordmark" initials="E." surname="Nordmark"/>
+    <author fullname="W. Simpson" initials="W." surname="Simpson"/>
+    <date month="August" year="1996"/>
+    <abstract>
+      <t>This document specifies the Neighbor Discovery protocol for IP Version 6. [STANDARDS-TRACK]</t>
+    </abstract>
+  </front>
+  <seriesInfo name="RFC" value="1970"/>
+  <seriesInfo name="DOI" value="10.17487/RFC1970"/>
+</reference>

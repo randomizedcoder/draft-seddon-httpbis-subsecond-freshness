@@ -1,0 +1,16 @@
+<reference anchor="RFC2068" target="https://www.rfc-editor.org/info/rfc2068">
+  <front>
+    <title>Hypertext Transfer Protocol -- HTTP/1.1</title>
+    <author fullname="R. Fielding" initials="R." surname="Fielding"/>
+    <author fullname="J. Gettys" initials="J." surname="Gettys"/>
+    <author fullname="J. Mogul" initials="J." surname="Mogul"/>
+    <author fullname="H. Frystyk" initials="H." surname="Frystyk"/>
+    <author fullname="T. Berners-Lee" initials="T." surname="Berners-Lee"/>
+    <date month="January" year="1997"/>
+    <abstract>
+      <t>The Hypertext Transfer Protocol (HTTP) is an application-level protocol for distributed, collaborative, hypermedia information systems. [STANDARDS-TRACK]</t>
+    </abstract>
+  </front>
+  <seriesInfo name="RFC" value="2068"/>
+  <seriesInfo name="DOI" value="10.17487/RFC2068"/>
+</reference>

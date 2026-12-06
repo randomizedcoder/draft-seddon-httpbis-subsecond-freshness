@@ -1,0 +1,14 @@
+<reference anchor="RFC9651" target="https://www.rfc-editor.org/info/rfc9651">
+  <front>
+    <title>Structured Field Values for HTTP</title>
+    <author fullname="M. Nottingham" initials="M." surname="Nottingham"/>
+    <author fullname="P-H. Kamp" surname="P-H. Kamp"/>
+    <date month="September" year="2024"/>
+    <abstract>
+      <t>This document describes a set of data types and associated algorithms that are intended to make it easier and safer to define and handle HTTP header and trailer fields, known as "Structured Fields", "Structured Headers", or "Structured Trailers". It is intended for use by specifications of new HTTP fields.</t>
+      <t>This document obsoletes RFC 8941.</t>
+    </abstract>
+  </front>
+  <seriesInfo name="RFC" value="9651"/>
+  <seriesInfo name="DOI" value="10.17487/RFC9651"/>
+</reference>

@@ -6,7 +6,7 @@ category: std
 docname: draft-seddon-httpbis-subsecond-freshness-latest
 submissiontype: IETF
 number:
-date:
+date: 2026-12-06
 consensus: true
 v: 3
 area: "Web and Internet Transport"
@@ -885,8 +885,10 @@ milliseconds and a fine age of 1600 milliseconds satisfies
 
 When a stored response is updated by a 304 (Not Modified) response
 ({{Section 4.3.4 of RFC9111}}), the cache establishes a new fine age from
-the validation exchange as described in {{receive}} and {{fine-age}}. The
-previous fine age is then discarded.
+the validation exchange as described in {{receive}} and {{fine-age}}. Only
+when a new fine age is established is the previous fine age discarded.
+The following paragraph defines the retention case when the validation
+comes from a configured cache without a usable fine age.
 
 Where the sender of the 304 is a configured cache and the 304 gives no
 fine age, because Age-Ms is absent or the pair is not consistent
@@ -1268,57 +1270,17 @@ document does about each. Not all are solved; the Status column says which.
 
 ## Implementation Pitfalls {#pitfalls}
 
-The author's nginx prototype made each mistake below. All of them passed
-its tests, which ran on an idle machine over loopback. They are listed so
-that other implementers do not repeat them.
+A fine timestamp must reflect the resolution of the clock readings used,
+including the request delay. Implementers need to test coarse clocks,
+clock faults, restart accounting, policy fallback, 304 validation and
+recipient-specific generation of age metadata. Tests should assert the
+age fields as well as cache status and demonstrate that removing a fix
+makes its regression test fail.
 
-| Mistake in the prototype | Effect | How to avoid it |
-|--------------------------|--------|-----------------|
-| Age came from a clock value that the server reads once per event-loop pass, or once per configured interval, and reuses | Age-Ms was printed to the millisecond but could be late by the whole interval. An entry could be reused after its deadline | Read the clock for each fine decision, or add the longest interval between readings to the age ({{fine-age}}) |
-| Request delay came from the same reused value | The delay could read as zero, which understated the age | Take both ends of the delay from readings that can only make it longer ({{fine-age}}) |
-| A negative age was clamped to zero | A clock that stepped back produced a response that looked new | Treat a negative age as a clock fault: stop using the fine age and report none ({{fine-age}}) |
-| The guard against clock steps compared the wall clock with a monotonic clock, and compiled to nothing where no monotonic clock existed | The guard was always satisfied on such builds | Refuse to enable fine age where elapsed time cannot be checked ({{fine-age}}) |
-| Millisecond deadlines were kept in fields sized for seconds | Fine handling silently did nothing where the field was 32 bits wide | Check the width at configuration time and fail loudly ({{delta-ms}}) |
-| Age-Ms was sent to every client once fine age was enabled | Fine timing reached recipients that had no use for it ({{sec-privacy}}) | Make generation a separate setting, off by default ({{generate}}) |
-| An Age-Ms value too large to give a deadline made the response uncacheable | A bad value from upstream removed caching altogether | Ignore the fine value and apply the base ({{sec-values}}) |
-| A stored entry without fine age was served with the Age it arrived with | The time spent in this cache was missing from Age | Generate Age as {{RFC9111}} requires on every path, including fallback ({{generate}}) |
-| Nothing recorded why a fine age was not used | An operator could not tell a working path from one that had fallen back to whole seconds | Log or expose the reason for each fallback ({{sec-checklist}}) |
-
-Three points apply to testing.
-
-- Check that each test fails without its fix. The prototype's fixes were
-  written before most of their tests, so its test harness puts each
-  mistake back, one at a time, and requires a test to fail. All nine are
-  caught, as are the four later corrections below. The two build-time checks are exercised through a helper and an
-  edited build, not on a platform that lacks the feature.
-
-- A test on an idle machine does not show the first two mistakes, because
-  the clock is read often. Run the tests with the coarsest clock setting
-  the implementation allows, and check that no entry is reused past its
-  deadline and that no reported age is less than the elapsed time.
-- Assert the values of Age and Age-Ms, and the absence of Age-Ms where it
-  is not enabled. The prototype's integration tests first checked only
-  the cache status of each response.
-
-A later review found further problems. Each is an interaction between
-parts that are correct alone, which tests of single fixes do not show.
-
-| Problem in the prototype | Effect | How to avoid it | Prototype now |
-|--------------------------|--------|-----------------|---------------|
-| After a restart or a clock step, every fine entry is refused at once | All such entries are fetched again together ({{sec-clocks}}) | Record enough to keep the age across a restart, or spread the refetches | Corrected for a restart of the server: the stored response records the difference between the two clocks. After a clock step, a suspend or a reboot the entry is still refused; it is then validated, and a 304 keeps it |
-| A request waiting for another's fetch of the same response looked again only every 500 milliseconds | With a lifetime of 200 milliseconds, the response was stale again before the waiting request saw it | Wake waiting requests when the fetch completes ({{sec-load}}) | Corrected within one worker process: waiting requests are woken when the fetch ends. A request waiting in another process looks again after 5 milliseconds, then at doubling intervals |
-| A response with a lifetime shorter than its fetch was stale when it arrived | The requests that waited for it could not use it, and each fetched in turn | Give the response a lifetime longer than the fetch, or a stale window ({{sec-load}}) | Not a defect: {{Section 4 of RFC9111}} allows a response to serve collapsed requests only where the cache may reuse it for them. With a stale window, the woken requests are all served the response while one refreshes it |
-| An entry validated with a 304 was discarded and fetched in full by the next request | Each validation cost two upstream requests | Update the stored metadata in place ({{validation}}) | Corrected where the stored fields keep their length, as one write; otherwise the entry is still discarded |
-| A 304 generated from a stored response carried no Age or Age-Ms | The recipient took the response as new. With a base of two seconds and a companion of 2000 milliseconds, a cache behind another reused a response until it was 4.5 seconds old | Send the age on a 304, and do not let a 304 without one lower a stored age ({{generate}}, {{validation}}) | Corrected in both prototypes, on their `cache-fine-jitter` branches |
-| Each fallback wrote a log line | A busy path with a bad companion filled the log | Limit the rate of the log, and keep a per-response indication | Corrected: one line a second for each reason |
-| Two configurations shared one store, one with fine age and one without | Each replaced the other's stored format, so shared responses were fetched repeatedly | Do not share a store across the two, or use one stored format | A warning when the configuration is checked |
-| Turning fine age off left every response stored with it unreadable | The whole store was fetched again | Let the whole-second code read the fine format, never past the fine deadline | Corrected: such a response is used in whole seconds and can expire up to a second early |
-| Age-Ms was enabled for a whole configuration block | Every recipient of that block received it, user agents included ({{sec-privacy}}) | Choose the recipients for each request ({{generate}}) | Corrected: the setting can be a per-request value, so that only named downstream caches receive the field |
-| A clock that the unit tests could fix was compiled into the server | Test code was present in the path that decides freshness | Keep test hooks out of the built server | Corrected: the hook exists only in the test build |
-
-Applying request directives is a further point. The server ignored them
-before; the prototype's option to apply them lets any client force an
-upstream request ({{sec-load}}). The option is off by default.
+The detailed prototype development history and fixes are retained in
+[the implementation notes](https://github.com/randomizedcoder/draft-seddon-httpbis-subsecond-freshness/blob/main/docs/prototype-history.md).
+The current support tables distinguish implemented behaviour from known
+gaps. These observations do not add protocol requirements.
 
 # Security Considerations {#security}
 
@@ -1897,37 +1859,31 @@ that unit.
 
 This section is to be removed before publication.
 
-An opt-in nginx prototype implements the four response
-companions in ordinary Cache-Control for eligible 200 responses, Age-Ms,
-the max-age-ms and min-fresh-ms request directives, and variables for
-composing ttl and ttl-ms diagnostics. It is an experiment, not a claim of
-complete conformance. The measurements were taken at or before revision
-`9198f9a28f58b8afc8c06817f51175b4fbeea786`.
+There are opt-in prototypes in nginx and Apache Traffic Server. Both
+implement the four response companions for eligible 200 responses and
+Age-Ms. nginx implements the max-age-ms and min-fresh-ms request
+companions and variables for composing Cache-Status diagnostics; Traffic
+Server also implements max-stale-ms and targeted cache control, but has
+no ttl-ms diagnostic implementation. Neither consumes Retry-After-Ms or
+wait-ms. Both have documented conformance gaps, including fine stale
+windows with Expires-only freshness and elapsed-time accounting limits.
 
-That revision made the mistakes listed in {{pitfalls}}. Revision
-`1c012f6000664c19691afb552ff8a8abdf360f98` corrects them. Revision
-`694bc608cdd3ecf15b9e35e3f0fc7a2666d0f1a0` corrects four of the later problems in the
-second table there, and revision
-`092c1979bbfc425a80cc7c0be60e33aa1b629722` the rest, as
-that table records. Some of the measurements were repeated with that
-source.
+The base implementations are on the http-cache-millisecond-freshness
+branches. Additional lifetime variation and the 304 age fixes are on the
+cache-fine-jitter branches. Current inspected source revisions are nginx
+ba93e9689fbd0e13648d14b4e9c2ae9bc539af7f and Traffic Server
+e7d81b18c (6 December 2026); these identify source, not the builds used by
+historical measurements.
 
-Known gaps include targeted fields, the remaining request companions,
-Age-Ms Item parameters and fine stale windows with Expires-only freshness.
-Wall-clock deadlines with a 10 millisecond offset-change guard do not meet
-all the elapsed-time requirements in {{fine-age}}. A fine entry is kept
-across a restart of the server and refused after a clock step, a suspend
-or a reboot. After validation the prototype updates a fine
-disk entry in place only when the stored fields keep their length;
-otherwise it retires the entry, causing a later refill. This is not a
-requirement of the protocol. Retry-After-Ms and wait-ms are forwarded
-without being acted on.
+Mixed chains accepted each other's Age and Age-Ms in both orders. Both
+prototypes have the same author: this is interoperability between two
+implementations of one reading of the draft, not evidence from independent
+implementers. Real players and real networks remain unmeasured.
 
-The detailed conformance and evidence table is maintained at
-<https://github.com/randomizedcoder/draft-seddon-httpbis-subsecond-freshness/blob/main/docs/prototype.md#prototype-conformance>.
-Reported checks and application measurements are separate from the
-specification's requirements. There is no independent-cache interoperability
-result or native curl implementation.
+The detailed support, historical checks and limitations are maintained at
+<https://github.com/randomizedcoder/draft-seddon-httpbis-subsecond-freshness/blob/main/docs/prototype.md>.
+Published measurements retain their own source/build provenance; later
+fixes do not retroactively identify or validate earlier builds.
 
 # Acknowledgements
 {:numbered="false"}

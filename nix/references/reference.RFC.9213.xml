@@ -1,0 +1,14 @@
+<reference anchor="RFC9213" target="https://www.rfc-editor.org/info/rfc9213">
+  <front>
+    <title>Targeted HTTP Cache Control</title>
+    <author fullname="S. Ludin" initials="S." surname="Ludin"/>
+    <author fullname="M. Nottingham" initials="M." surname="Nottingham"/>
+    <author fullname="Y. Wu" initials="Y." surname="Wu"/>
+    <date month="June" year="2022"/>
+    <abstract>
+      <t>This specification defines a convention for HTTP response header fields that allow cache directives to be targeted at specific caches or classes of caches. It also defines one such header field, the CDN-Cache-Control response header field, which is targeted at content delivery network (CDN) caches.</t>
+    </abstract>
+  </front>
+  <seriesInfo name="RFC" value="9213"/>
+  <seriesInfo name="DOI" value="10.17487/RFC9213"/>
+</reference>

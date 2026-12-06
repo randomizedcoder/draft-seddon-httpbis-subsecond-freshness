@@ -11,7 +11,7 @@ This page gives the reasons for the design: what it is for, how it rolls out, wh
 | Test methods and results | [measurements.md](measurements.md) |
 | The source lines behind the survey | [survey-notes.md](../survey/survey-notes.md) |
 | Each browser engine in detail | [browsers.md](browsers.md) |
-| The nginx prototype and its conformance gaps | [prototype.md](prototype.md) |
+| Both prototypes and their conformance gaps | [prototype.md](prototype.md) |
 | History, and earlier requests for finer resolution | [history.md](history.md) |
 | Other systems that moved to finer time | [precedents.md](precedents.md) |
 

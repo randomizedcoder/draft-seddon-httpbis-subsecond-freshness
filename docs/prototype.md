@@ -6,6 +6,12 @@ A prototype for nginx implements the companions for ordinary Cache-Control. It i
 
 Results from running it are in [measurements.md](measurements.md). A [second prototype](#a-second-prototype-apache-traffic-server) is in Apache Traffic Server.
 
+## Current source and historical checks
+
+Source inspected on 6 December 2026: nginx `ba93e9689fbd0e13648d14b4e9c2ae9bc539af7f`, Traffic Server `e7d81b18c7c0f74de8d223e58c5d6079cf9bf087`, both on `cache-fine-jitter`. The feature tables below include the later 304 changes and identify outstanding gaps. Test counts and benchmark figures are historical observations at their named revisions, not checks rerun for this documentation pass.
+
+nginx provides variables for composing `ttl` and `ttl-ms`; Traffic Server does not implement that diagnostic. Neither consumes Retry-After-Ms or wait-ms. The [development history](prototype-history.md) records mistakes and corrections separately from the rules.
+
 ## What nginx needed
 
 At nginx `9198f9a28f58b8afc8c06817f51175b4fbeea786`, the production-code/build-list diff against `2e8440bcdc438f0f1cd03da778a3843ddb3c86d9` adds 734 lines and removes 19 across seven files. This is a measured prototype diff, not an estimate for another implementation. The tests are three new files in the nginx test suite, and are skipped on a binary without the change. Most of it is one new file. Everything is off unless configured.
@@ -51,7 +57,7 @@ return (max_age < 0 || age <= max_age)
 
 ## Prototype conformance
 
-This is the canonical detailed status table for the nginx experiment, checked
+This is the canonical detailed status table for the nginx experiment. Its original baseline was checked
 against source revision `9198f9a28f58b8afc8c06817f51175b4fbeea786` on
 25 November 2026. The working tree also has a benchmark-harness modification;
 it does not change production cache behavior. A feature being implemented
@@ -92,7 +98,7 @@ It shares no code with the nginx prototype. It has the same author, so it is a s
 - **Storage.** The millisecond parts of the stored times fit in two unused words of the cache's entry header, so the entry size is unchanged. The cache version rises by one; entries from the older version are read as whole-second entries.
 - **Stale windows.** Applied by the `stale_response` plugin, through one new plugin API call that returns the fine age, lifetime and windows.
 
-Rows follow the [conformance table](#prototype-conformance) above. Checked on 3 December 2026 against that working tree.
+Rows follow the [conformance table](#prototype-conformance) above. Checks below were recorded on 3 December 2026 against that working tree; the 304 row also describes the later jitter branch.
 
 | Draft behavior | Traffic Server prototype | Evidence and remaining limit |
 |---|---|---|

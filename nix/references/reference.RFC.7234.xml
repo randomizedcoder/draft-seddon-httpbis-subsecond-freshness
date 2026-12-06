@@ -1,0 +1,14 @@
+<reference anchor="RFC7234" target="https://www.rfc-editor.org/info/rfc7234">
+  <front>
+    <title>Hypertext Transfer Protocol (HTTP/1.1): Caching</title>
+    <author fullname="R. Fielding" initials="R." role="editor" surname="Fielding"/>
+    <author fullname="M. Nottingham" initials="M." role="editor" surname="Nottingham"/>
+    <author fullname="J. Reschke" initials="J." role="editor" surname="Reschke"/>
+    <date month="June" year="2014"/>
+    <abstract>
+      <t>The Hypertext Transfer Protocol (HTTP) is a stateless \%application- level protocol for distributed, collaborative, hypertext information systems. This document defines HTTP caches and the associated header fields that control cache behavior or indicate cacheable response messages.</t>
+    </abstract>
+  </front>
+  <seriesInfo name="RFC" value="7234"/>
+  <seriesInfo name="DOI" value="10.17487/RFC7234"/>
+</reference>

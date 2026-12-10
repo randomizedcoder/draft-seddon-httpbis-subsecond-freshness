@@ -51,8 +51,9 @@ Before that date the repositories, worktrees (`wt/`), dated benchmark and survey
 directories, working documents, build outputs, and logs all sat at the workspace
 root. The workspace's `docs/archive/` has a table of old and new names.
 
-Of the nginx worktrees, only `jitter` (branch `cache-fine-jitter`) holds the
-prototype. The others, and the branch checked out in `implementations/nginx/`,
+Of the nginx worktrees, `millisecond` (branch
+`http-cache-millisecond-freshness`), `jitter` (branch `cache-fine-jitter`) and
+`fine-age-clocks` (branch `fine-age-clocks`, the latest) hold the prototype. The others, and the branch checked out in `implementations/nginx/`,
 are unrelated nginx work.
 
 ## Filing conventions

@@ -177,7 +177,7 @@ CDN-Cache-Control: max-age=0, max-age-ms=200, stale-while-revalidate=0, stale-wh
 
 ## Reporting age
 
-Use the RFC 9111 age calculation in milliseconds. Date keeps whole-second precision, so a cache that takes the greater of corrected age and Date-based apparent age may reach expiry earlier than in the example above. [RFC 9111 §4.2.3](https://www.rfc-editor.org/rfc/rfc9111.html#section-4.2.3)
+Use the RFC 9111 age calculation in milliseconds, without the Date-based apparent age. Date keeps whole-second precision and comes from the origin server's clock, so a cache that took the greater of the two could treat a 200 ms response as stale on arrival. The fine age adds only elapsed times, each measured on one cache's clock, so caches do not need to agree on the time of day. Through several caches, a fill counts the upstream delays once at each cache: the age is overstated, never understated. [RFC 9111 §4.2.3](https://www.rfc-editor.org/rfc/rfc9111.html#section-4.2.3)
 
 ### Measured through five caches
 

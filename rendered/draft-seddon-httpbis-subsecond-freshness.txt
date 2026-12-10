@@ -115,14 +115,14 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
 
 
      6.2.  Calculating Freshness . . . . . . . . . . . . . . . . . .  20
-     6.3.  Serving Stale Responses . . . . . . . . . . . . . . . . .  20
+     6.3.  Serving Stale Responses . . . . . . . . . . . . . . . . .  21
      6.4.  Applying Request Directives . . . . . . . . . . . . . . .  21
      6.5.  Validation  . . . . . . . . . . . . . . . . . . . . . . .  21
-   7.  Durations Outside Caching . . . . . . . . . . . . . . . . . .  21
+   7.  Durations Outside Caching . . . . . . . . . . . . . . . . . .  22
      7.1.  The Retry-After-Ms Response Header Field  . . . . . . . .  22
      7.2.  The wait-ms Preference  . . . . . . . . . . . . . . . . .  23
    8.  Deployment Considerations . . . . . . . . . . . . . . . . . .  23
-     8.1.  Choosing the Whole-Second Policy  . . . . . . . . . . . .  23
+     8.1.  Choosing the Whole-Second Policy  . . . . . . . . . . . .  24
      8.2.  Mismatched Values . . . . . . . . . . . . . . . . . . . .  24
      8.3.  Rewriting Policy at an Intermediary . . . . . . . . . . .  25
      8.4.  Choosing a Lifetime . . . . . . . . . . . . . . . . . . .  26
@@ -135,33 +135,33 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
      8.11. Lessons from Earlier Changes of Resolution  . . . . . . .  30
      8.12. Implementation Pitfalls . . . . . . . . . . . . . . . . .  32
    9.  Security Considerations . . . . . . . . . . . . . . . . . . .  32
-     9.1.  Understated Age . . . . . . . . . . . . . . . . . . . . .  32
-     9.2.  Unprotected Hops  . . . . . . . . . . . . . . . . . . . .  33
+     9.1.  Understated Age . . . . . . . . . . . . . . . . . . . . .  33
+     9.2.  Unprotected Hops  . . . . . . . . . . . . . . . . . . . .  34
      9.3.  Loss of Fine Metadata . . . . . . . . . . . . . . . . . .  34
-     9.4.  Rewritten Policy  . . . . . . . . . . . . . . . . . . . .  34
-     9.5.  Unusual Values  . . . . . . . . . . . . . . . . . . . . .  34
+     9.4.  Rewritten Policy  . . . . . . . . . . . . . . . . . . . .  35
+     9.5.  Unusual Values  . . . . . . . . . . . . . . . . . . . . .  35
      9.6.  Clocks  . . . . . . . . . . . . . . . . . . . . . . . . .  35
-     9.7.  Load  . . . . . . . . . . . . . . . . . . . . . . . . . .  35
+     9.7.  Load  . . . . . . . . . . . . . . . . . . . . . . . . . .  36
      9.8.  Retry and Wait Hints  . . . . . . . . . . . . . . . . . .  36
      9.9.  Privacy . . . . . . . . . . . . . . . . . . . . . . . . .  36
-     9.10. Deployment Checklist  . . . . . . . . . . . . . . . . . .  36
-   10. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  39
-     10.1.  Cache Directives . . . . . . . . . . . . . . . . . . . .  39
+     9.10. Deployment Checklist  . . . . . . . . . . . . . . . . . .  37
+   10. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  40
+     10.1.  Cache Directives . . . . . . . . . . . . . . . . . . . .  40
      10.2.  Header Fields  . . . . . . . . . . . . . . . . . . . . .  40
-     10.3.  Cache-Status Parameter . . . . . . . . . . . . . . . . .  40
-     10.4.  Preference . . . . . . . . . . . . . . . . . . . . . . .  40
+     10.3.  Cache-Status Parameter . . . . . . . . . . . . . . . . .  41
+     10.4.  Preference . . . . . . . . . . . . . . . . . . . . . . .  41
    11. References  . . . . . . . . . . . . . . . . . . . . . . . . .  41
      11.1.  Normative References . . . . . . . . . . . . . . . . . .  41
-     11.2.  Informative References . . . . . . . . . . . . . . . . .  41
-   Appendix A.  Examples . . . . . . . . . . . . . . . . . . . . . .  45
-   Appendix B.  Alternatives Considered  . . . . . . . . . . . . . .  49
-   Appendix C.  Time-Related Fields Left Unchanged . . . . . . . . .  51
+     11.2.  Informative References . . . . . . . . . . . . . . . . .  42
+   Appendix A.  Examples . . . . . . . . . . . . . . . . . . . . . .  46
+   Appendix B.  Alternatives Considered  . . . . . . . . . . . . . .  51
+   Appendix C.  Time-Related Fields Left Unchanged . . . . . . . . .  53
    Appendix D.  Background: Units of Time in HTTP and Other
-           Protocols . . . . . . . . . . . . . . . . . . . . . . . .  52
-     D.1.  The Whole-Second Unit in HTTP . . . . . . . . . . . . . .  53
-     D.2.  Other Protocols . . . . . . . . . . . . . . . . . . . . .  53
-     D.3.  Implementations . . . . . . . . . . . . . . . . . . . . .  56
-   Appendix E.  Implementation Status  . . . . . . . . . . . . . . .  57
+           Protocols . . . . . . . . . . . . . . . . . . . . . . . .  54
+     D.1.  The Whole-Second Unit in HTTP . . . . . . . . . . . . . .  55
+     D.2.  Other Protocols . . . . . . . . . . . . . . . . . . . . .  55
+     D.3.  Implementations . . . . . . . . . . . . . . . . . . . . .  58
+   Appendix E.  Implementation Status  . . . . . . . . . . . . . . .  59
 
 
 
@@ -170,8 +170,8 @@ Seddon                     Expires 9 June 2027                  [Page 3]
 Internet-Draft         Millisecond HTTP Durations          December 2026
 
 
-   Acknowledgements  . . . . . . . . . . . . . . . . . . . . . . . .  58
-   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  58
+   Acknowledgements  . . . . . . . . . . . . . . . . . . . . . . . .  60
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  60
 
 1.  Introduction
 
@@ -285,7 +285,7 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    The arithmetic is not new to every implementation.  Of eleven browser
    engines and caches whose source was examined in November 2026, four
    compared age with the freshness lifetime at a resolution finer than
-   one second (Table 15).  None can be given a sub-second lifetime by a
+   one second (Table 17).  None can be given a sub-second lifetime by a
    standard field.  Appendix D gives the history of the whole-second
    unit and the units used by other protocols.
 
@@ -1022,10 +1022,23 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    resident_time       = now - response_time
    current_age         = corrected_age_value + resident_time
 
-   The apparent_age calculation of Section 4.2.3 of [RFC9111] relies on
-   the Date header field, which has a resolution of one second.  A cache
-   MAY omit it when calculating a fine age for a response from a fine-
-   age source.
+   A cache MUST NOT include the apparent_age of Section 4.2.3 of
+   [RFC9111] in a fine age.  The apparent_age is calculated from the
+   Date header field, which has a resolution of one second and is set by
+   the origin server's clock.  A response generated 900 milliseconds
+   into a second has an apparent_age of at least 900 milliseconds when
+   it arrives, and any offset between the two clocks changes it further.
+   A fine age is instead a sum of intervals, each measured by a single
+   cache's clock.  The caches on a path therefore do not need to agree
+   on the time of day; each needs to measure elapsed time correctly.
+
+   Section 4.2.3 of [RFC9111] already permits a cache to use the
+   corrected_age_value alone.  It describes the calculation with
+   apparent_age as a more conservative one, for paths where very old
+   cache implementations might not insert Age. For a fine age, the
+   configuration required by Section 4.2 takes the place of that check.
+   The calculation of the Age field value for a response that has no
+   fine age is unchanged.
 
    A cache SHOULD use a monotonic clock to measure response_delay and
    resident_time.  The accounting MUST include time during which the
@@ -1044,6 +1057,15 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    *  A restart loses the fine age unless the cache has recorded enough
       to account for the time it was not running.
 
+
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 19]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
+
    *  A restore of older clock or cache state, such as a virtual machine
       snapshot, loses the fine age of the affected responses.
 
@@ -1059,12 +1081,18 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    lifetime in ttl-ms, with a finer resolution than this.  A recipient
    cannot assume that a received value is accurate to one millisecond.
 
-
-
-Seddon                     Expires 9 June 2027                 [Page 19]
-
-Internet-Draft         Millisecond HTTP Durations          December 2026
-
+   On a path through several caches, a response that is fetched through
+   every tier has part of its age counted more than once.  The request
+   delay measured by each cache includes the time that the caches above
+   it spent obtaining the response, and that time is already in the age
+   they report.  Appendix A shows a fill through three caches that
+   counts 120 milliseconds for a response about 25 milliseconds old.
+   The age is overstated, never understated, so the error shortens
+   reuse.  It is largest when every tier fetches at once, as at the
+   start of an event, and smaller when an upstream cache answers from
+   storage.  This document does not correct it: a correction would need
+   the time that each upstream cache spent waiting, which no field
+   carries.
 
 6.2.  Calculating Freshness
 
@@ -1084,6 +1112,15 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    "Paired" here means that the fine directive is not ignored under
    Section 3.3.  A lifetime that is expressed in seconds is converted to
    milliseconds for the comparison.
+
+
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 20]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
 
    The response is fresh when the freshness lifetime is greater than the
    fine age.  A response with a lifetime of 200 milliseconds is fresh at
@@ -1109,19 +1146,6 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    error.  Its window also begins when the response becomes stale, and
    is independent of the stale-while-revalidate window.
 
-
-
-
-
-
-
-
-
-Seddon                     Expires 9 June 2027                 [Page 20]
-
-Internet-Draft         Millisecond HTTP Durations          December 2026
-
-
 6.4.  Applying Request Directives
 
    An implementing cache that has a fine age for a stored response
@@ -1146,6 +1170,14 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    case when the validation comes from a configured cache without a
    usable fine age.
 
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 21]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
+
    Where the sender of the 304 is a configured cache and the 304 gives
    no fine age, because Age-Ms is absent or the pair is not consistent
    (Section 4.2), the cache MUST NOT take the validation as lowering the
@@ -1163,20 +1195,6 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
 
    The companions in this section do not depend on the rest of this
    document, apart from the delta-milliseconds rule.
-
-
-
-
-
-
-
-
-
-
-Seddon                     Expires 9 June 2027                 [Page 21]
-
-Internet-Draft         Millisecond HTTP Durations          December 2026
-
 
 7.1.  The Retry-After-Ms Response Header Field
 
@@ -1208,6 +1226,14 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    Unrecognised Item parameters are ignored.  Retry-After itself is
    valid as [RFC9110] specifies, so its value can be an HTTP-date: a
    recipient that implements this specification then uses the Retry-
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 22]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
+
    After-Ms value in place of the date.  Header field order does not
    affect the selection; the recipient evaluates the pair after
    receiving the header section for that response.  A pair from an
@@ -1224,15 +1250,6 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    Retry-After-Ms carries a delay and has no form that carries a date.
    This document defines no means of accounting for time that the
    response spent in transit or in a cache.
-
-
-
-
-
-Seddon                     Expires 9 June 2027                 [Page 22]
-
-Internet-Draft         Millisecond HTTP Durations          December 2026
-
 
 7.2.  The wait-ms Preference
 
@@ -1262,23 +1279,6 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
 
 8.  Deployment Considerations
 
-8.1.  Choosing the Whole-Second Policy
-
-   Every cache between the origin server and the client that does not
-   use the fine directives applies the base directives.  This includes
-   implementing caches that have no fine age.  The base values therefore
-   decide what happens on any path that is not under the sender's
-   control.
-
-   For the max-age and s-maxage response directives, the choice is:
-
-
-
-
-
-
-
-
 
 
 
@@ -1289,6 +1289,16 @@ Seddon                     Expires 9 June 2027                 [Page 23]
 
 Internet-Draft         Millisecond HTTP Durations          December 2026
 
+
+8.1.  Choosing the Whole-Second Policy
+
+   Every cache between the origin server and the client that does not
+   use the fine directives applies the base directives.  This includes
+   implementing caches that have no fine age.  The base values therefore
+   decide what happens on any path that is not under the sender's
+   control.
+
+   For the max-age and s-maxage response directives, the choice is:
 
      +=======+=======================================================+
      | Base  | Effect at a cache that applies the base directive     |
@@ -1326,16 +1336,6 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    therefore cannot distinguish a deliberate difference from a mistake,
    and applies whichever value it uses as written.  The following table
    shows what a sender obtains.
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1427,6 +1427,11 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
       should size it for the validation latency distribution, including
       queueing and failures.
 
+   *  On a path through several caches, a fill counts the upstream
+      delays once at each cache (Section 6.1).  The lifetime needs to
+      exceed the age counted at the cache nearest the client after a
+      fill, which can be several times the one-way delay.
+
    *  Timer granularity and scheduling delay on a loaded host can amount
       to several milliseconds.  The rounding rule in Section 6.1 ensures
       that such delay shortens reuse and never extends it.
@@ -1443,11 +1448,6 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    cache.  Operators are advised to measure the request rate at each
    tier when shortening a lifetime.
 
-   A short lifetime is expected to be used with a stale-while-
-   revalidate-ms window of similar length.  The window lets a cache
-   answer from the stored response during each validation.  A cache that
-   also collapses concurrent requests can then send one validation for
-   many requests (Section 8.6).
 
 
 
@@ -1457,6 +1457,12 @@ Seddon                     Expires 9 June 2027                 [Page 26]
 
 Internet-Draft         Millisecond HTTP Durations          December 2026
 
+
+   A short lifetime is expected to be used with a stale-while-
+   revalidate-ms window of similar length.  The window lets a cache
+   answer from the stored response during each validation.  A cache that
+   also collapses concurrent requests can then send one validation for
+   many requests (Section 8.6).
 
 8.6.  Synchronised Refreshes
 
@@ -1496,6 +1502,18 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    that reload on an application schedule, such as HLS players, are
    affected only indirectly.
 
+
+
+
+
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 27]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
+
    A sender that also sends a non-zero age has only the remaining
    lifetime to vary.  A lifetime lowered to the age sent, or below it,
    arrives already stale, and the recipient asks again at once.  A
@@ -1506,14 +1524,6 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    Each recipient whose copy expires early is given the same stored
    response, with a greater age, and all of them reach the end of it
    together.  The variation spreads them when it is applied where
-
-
-
-Seddon                     Expires 9 June 2027                 [Page 27]
-
-Internet-Draft         Millisecond HTTP Durations          December 2026
-
-
    recipients receive an age of zero, normally the origin server, or
    when a cache both raises and lowers the value, which is the origin's
    decision to permit.
@@ -1546,6 +1556,20 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    In whole seconds, the smallest step is one second, and so is the
    shortest delay above zero.
 
+
+
+
+
+
+
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 28]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
+
    A stored error response is reused until it expires, including after
    the server has recovered, so its lifetime needs to be no longer than
    the server is willing to keep answering with the error.  A Retry-
@@ -1558,17 +1582,6 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    reaches the origin before the next publication, a 304 can renew the
    freshness of the old representation and delay discovery of that
    publication.
-
-
-
-
-
-
-
-Seddon                     Expires 9 June 2027                 [Page 28]
-
-Internet-Draft         Millisecond HTTP Durations          December 2026
-
 
 8.8.  Application Timeliness
 
@@ -1603,6 +1616,16 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    fine directives in a targeted field (Section 3.4) and send an
    ordinary policy in Cache-Control.
 
+
+
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 29]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
+
    User agents commonly keep responses in stores other than the HTTP
    cache, for example for the resources of a document that is being
    displayed or for navigation through session history.  This document
@@ -1617,14 +1640,6 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    configuration is an open issue.  A recipient cannot derive a fine age
    from the Age field alone: Age: 0 allows an age of up to 999
    milliseconds.
-
-
-
-
-Seddon                     Expires 9 June 2027                 [Page 29]
-
-Internet-Draft         Millisecond HTTP Durations          December 2026
-
 
 8.10.  Mixed Paths
 
@@ -1655,6 +1670,18 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    the problems that apply here and what this document does about each.
    Not all are solved; the Status column says which.
 
+
+
+
+
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 30]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
+
     +==================+===========================+==================+
     | What went wrong  | What this document does   | Status           |
     | elsewhere        |                           |                  |
@@ -1674,14 +1701,6 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
     | Fine and coarse  | Both age fields come from | Addressed        |
     | values were      | one estimate, and an      |                  |
     | mixed, and their | inconsistent pair is      |                  |
-
-
-
-Seddon                     Expires 9 June 2027                 [Page 30]
-
-Internet-Draft         Millisecond HTTP Durations          December 2026
-
-
     | order was lost   | rejected (Section 4.1,    |                  |
     |                  | Section 4.2)              |                  |
     +------------------+---------------------------+------------------+
@@ -1711,6 +1730,14 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
     | multiplied       | single general mechanism  |                  |
     |                  | was considered            |                  |
     |                  | (Appendix B)              |                  |
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 31]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
+
     +------------------+---------------------------+------------------+
     | The finer unit   | Milliseconds are chosen   | Open             |
     | was not fine     | for range (Section 2).  A |                  |
@@ -1730,24 +1757,17 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
     |                  | seconds (Appendix C)      |                  |
     +------------------+---------------------------+------------------+
 
-
-
-
-Seddon                     Expires 9 June 2027                 [Page 31]
-
-Internet-Draft         Millisecond HTTP Durations          December 2026
-
-
                                   Table 5
 
 8.12.  Implementation Pitfalls
 
    A fine timestamp must reflect the resolution of the clock readings
    used, including the request delay.  Implementers need to test coarse
-   clocks, clock faults, restart accounting, policy fallback, 304
-   validation and recipient-specific generation of age metadata.  Tests
-   should assert the age fields as well as cache status and demonstrate
-   that removing a fix makes its regression test fail.
+   clocks, clock faults, a skewed or truncated Date, fills through
+   several caches, restart accounting, policy fallback, 304 validation
+   and recipient-specific generation of age metadata.  Tests should
+   assert the age fields as well as cache status and demonstrate that
+   removing a fix makes its regression test fail.
 
    The detailed prototype development history and fixes are retained in
    the implementation notes (https://github.com/randomizedcoder/draft-
@@ -1759,6 +1779,20 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
 9.  Security Considerations
 
    The considerations of Section 7 of [RFC9111] apply.
+
+
+
+
+
+
+
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 32]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
 
    This document adds finer durations and a finer age.  It adds no
    authority: a fine directive does not relax a restriction on storing
@@ -1786,14 +1820,6 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    *  A cache removes an Age-Ms value that it did not use, so that an
       unreliable value does not travel further (Section 4.2).
 
-
-
-
-Seddon                     Expires 9 June 2027                 [Page 32]
-
-Internet-Draft         Millisecond HTTP Durations          December 2026
-
-
    *  An inconsistent pair of age values is not used.  This detects some
       errors, including a legacy cache that has updated Age past a
       second boundary.
@@ -1814,6 +1840,15 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
 
    An Age-Ms value that overstates the age causes additional validation
    requests, as an overstated Age value does today.
+
+
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 33]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
 
    An operator can count how often a cache falls back to the base policy
    or rejects a pair of age values.  A change in either rate can
@@ -1839,17 +1874,6 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    content (Section 4.2), so a client or an unrelated server cannot
    nominate itself.
 
-
-
-
-
-
-
-Seddon                     Expires 9 June 2027                 [Page 33]
-
-Internet-Draft         Millisecond HTTP Durations          December 2026
-
-
 9.3.  Loss of Fine Metadata
 
    An attacker or a fault that removes Age-Ms, or invalidates a fine
@@ -1870,6 +1894,17 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    Removing both age fields does not make a response appear new to a
    cache that receives it from another cache: a missing pair from a
    cache gives no fine age (Section 4.2).
+
+
+
+
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 34]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
 
 9.4.  Rewritten Policy
 
@@ -1895,29 +1930,37 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    arithmetic when converting or adding values (Section 2); a result
    that would overflow is not a reason to lengthen reuse.
 
-
-
-
-
-
-
-Seddon                     Expires 9 June 2027                 [Page 34]
-
-Internet-Draft         Millisecond HTTP Durations          December 2026
-
-
 9.6.  Clocks
 
    A fine age depends on elapsed time measured at each cache.  A clock
    step, a suspend, a restart or a restored snapshot can make a stored
-   response appear younger than it is.  Section 6.1 requires a cache to
-   account for that time or to stop relying on the affected fine age,
-   after which the base policy applies.
+   response appear younger than it is.  An offset between the clocks of
+   different caches, or between a cache and the origin server, does not
+   affect a fine age, which uses only elapsed time.  Section 6.1
+   requires a cache to account for that time or to stop relying on the
+   affected fine age, after which the base policy applies.
 
    What remains: an implementation cannot detect every such event.  A
    restore that also rolls back the state used for detection is an
    example.  The same events affect whole-second ages today; with sub-
    second lifetimes a given error is a larger multiple of the lifetime.
+
+
+
+
+
+
+
+
+
+
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 35]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
 
    One such event affects every stored response whose fine age depended
    on that clock, all at once.  Each then returns to its base policy
@@ -1950,18 +1993,6 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    interval longer than the fine lifetime finds the response stale again
    when they do, and so collapses little.
 
-
-
-
-
-
-
-
-Seddon                     Expires 9 June 2027                 [Page 35]
-
-Internet-Draft         Millisecond HTTP Durations          December 2026
-
-
 9.8.  Retry and Wait Hints
 
    A small Retry-After-Ms value invites frequent retries.  A server
@@ -1979,6 +2010,13 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    other clients requested the same resource, which adds to the timing
    attacks described in Section 7.2 of [RFC9111].  The ttl-ms parameter
    exposes the same timing.
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 36]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
 
    The observer has to receive the fields, or be able to obtain
    comparable responses from the same shared cache.  For this reason a
@@ -2010,14 +2048,6 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
      | The         | The sender accepts each base value and stale    |
      | fallback is | permission at every cache.  Where no whole-     |
      | chosen      | second lifetime is acceptable, the base is zero |
-
-
-
-Seddon                     Expires 9 June 2027                 [Page 36]
-
-Internet-Draft         Millisecond HTTP Durations          December 2026
-
-
      |             | (Section 8.1, Section 9.3).                     |
      +-------------+-------------------------------------------------+
      | The path is | Configuration covers every component that can   |
@@ -2036,6 +2066,14 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
      | Policy      | Each component that changes a duration to       |
      | rewriters   | enforce policy also handles the companion in    |
      | know the    | the same field (Section 8.3).                   |
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 37]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
+
      | companions  |                                                 |
      +-------------+-------------------------------------------------+
      | Clock       | After a clock step, suspend, restart or         |
@@ -2066,14 +2104,6 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
      | Units are   | Each fine value is in milliseconds; 300 seconds |
      | checked     | is 300000 (Section 8.2).                        |
      +-------------+-------------------------------------------------+
-
-
-
-Seddon                     Expires 9 June 2027                 [Page 37]
-
-Internet-Draft         Millisecond HTTP Durations          December 2026
-
-
      | Changes are | An upstream cache sends Age-Ms before a         |
      | ordered     | downstream cache is configured to use it, and   |
      |             | the downstream configuration is removed first.  |
@@ -2092,36 +2122,6 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
 
                                   Table 6
 
-   Confirm that none of the following is true:
-
-      +===============+============================================+
-      | Check         | What to verify                             |
-      +===============+============================================+
-      | Fine age is   | No cache treats every upstream, or an      |
-      | on by default | upstream chosen by a wildcard, as a fine-  |
-      |               | age source (Section 4.2).                  |
-      +---------------+--------------------------------------------+
-      | Trust is      | No cache accepts fine age because a pair   |
-      | inferred      | is consistent, the peer is authenticated,  |
-      |               | or a field names the sender (Section 9.1). |
-      +---------------+--------------------------------------------+
-      | A legacy hop  | No legacy cache or unlisted intermediary   |
-      | is inside the | sits between configured caches, including  |
-      | path          | after a failover (Section 9.1).            |
-      +---------------+--------------------------------------------+
-      | A companion   | No field has a fine value beside a longer  |
-      | was added to  | base that was not reviewed, such as max-   |
-      | an old base   | age=60, max-age-ms=200 (Section 8.2).      |
-      +---------------+--------------------------------------------+
-      | A fine        | No field carries a fine directive without  |
-      | directive     | its base (Section 3.3).                    |
-      | stands alone  |                                            |
-      +---------------+--------------------------------------------+
-      | A duration    | No response relies on a fine directive, or |
-      | stands in for | on max-age=0, where no-store, no-cache or  |
-      | a restriction | private is needed (Section 9.3).           |
-      +---------------+--------------------------------------------+
-      | Fine timing   | No cache sends Age-Ms or ttl-ms to user    |
 
 
 
@@ -2130,25 +2130,67 @@ Seddon                     Expires 9 June 2027                 [Page 38]
 Internet-Draft         Millisecond HTTP Durations          December 2026
 
 
-      | is sent by    | agents, or to every recipient, without a   |
-      | default       | decision to do so (Section 9.9).           |
-      +---------------+--------------------------------------------+
-      | An origin     | No origin server generates Age-Ms, and no  |
-      | sends Age-Ms  | cache forwards an Age-Ms value it did not  |
-      |               | use (Section 4.1, Section 4.2).            |
-      +---------------+--------------------------------------------+
-      | Age is        | No cache lowers or randomises Age-Ms;      |
-      | rounded down  | coarsening rounds up, with both age fields |
-      | or jittered   | from one estimate (Section 4.1).           |
-      +---------------+--------------------------------------------+
-      | Freshness is  | No application treats a fine lifetime as a |
-      | treated as a  | limit on delivery age or as evidence that  |
-      | deadline      | data is current (Section 8.8).             |
-      +---------------+--------------------------------------------+
-      | A retry hint  | No client drops its own backoff, attempt   |
-      | replaces      | or concurrency limits because of Retry-    |
-      | client limits | After-Ms (Section 9.8).                    |
-      +---------------+--------------------------------------------+
+   Confirm that none of the following is true:
+
+    +===============+================================================+
+    | Check         | What to verify                                 |
+    +===============+================================================+
+    | Fine age is   | No cache treats every upstream, or an upstream |
+    | on by default | chosen by a wildcard, as a fine-age source     |
+    |               | (Section 4.2).                                 |
+    +---------------+------------------------------------------------+
+    | Trust is      | No cache accepts fine age because a pair is    |
+    | inferred      | consistent, the peer is authenticated, or a    |
+    |               | field names the sender (Section 9.1).          |
+    +---------------+------------------------------------------------+
+    | A legacy hop  | No legacy cache or unlisted intermediary sits  |
+    | is inside the | between configured caches, including after a   |
+    | path          | failover (Section 9.1).                        |
+    +---------------+------------------------------------------------+
+    | A companion   | No field has a fine value beside a longer base |
+    | was added to  | that was not reviewed, such as max-age=60,     |
+    | an old base   | max-age-ms=200 (Section 8.2).                  |
+    +---------------+------------------------------------------------+
+    | A fine        | No field carries a fine directive without its  |
+    | directive     | base (Section 3.3).                            |
+    | stands alone  |                                                |
+    +---------------+------------------------------------------------+
+    | A duration    | No response relies on a fine directive, or on  |
+    | stands in for | max-age=0, where no-store, no-cache or private |
+    | a restriction | is needed (Section 9.3).                       |
+    +---------------+------------------------------------------------+
+    | Fine timing   | No cache sends Age-Ms or ttl-ms to user        |
+    | is sent by    | agents, or to every recipient, without a       |
+    | default       | decision to do so (Section 9.9).               |
+    +---------------+------------------------------------------------+
+    | An origin     | No origin server generates Age-Ms, and no      |
+    | sends Age-Ms  | cache forwards an Age-Ms value it did not use  |
+    |               | (Section 4.1, Section 4.2).                    |
+    +---------------+------------------------------------------------+
+    | Age depends   | No fine age includes an age calculated from    |
+    | on Date       | the Date header field, so clock offset from    |
+    |               | the origin server has no effect (Section 6.1). |
+    +---------------+------------------------------------------------+
+    | Age is        | No cache lowers or randomises Age-Ms;          |
+    | rounded down  | coarsening rounds up, with both age fields     |
+    | or jittered   | from one estimate (Section 4.1).               |
+    +---------------+------------------------------------------------+
+    | Freshness is  | No application treats a fine lifetime as a     |
+    | treated as a  | limit on delivery age or as evidence that data |
+    | deadline      | is current (Section 8.8).                      |
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 39]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
+
+    +---------------+------------------------------------------------+
+    | A retry hint  | No client drops its own backoff, attempt or    |
+    | replaces      | concurrency limits because of Retry-After-Ms   |
+    | client limits | (Section 9.8).                                 |
+    +---------------+------------------------------------------------+
 
                                  Table 7
 
@@ -2178,19 +2220,27 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
 
                                  Table 8
 
-
-
-
-Seddon                     Expires 9 June 2027                 [Page 39]
-
-Internet-Draft         Millisecond HTTP Durations          December 2026
-
-
 10.2.  Header Fields
 
    IANA is asked to register the following entries in the "Hypertext
    Transfer Protocol (HTTP) Field Name Registry" established by
    Section 16.3.1 of [RFC9110]:
+
+
+
+
+
+
+
+
+
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 40]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
 
      +================+===========+=================+================+
      | Field Name     | Status    | Structured Type | Reference      |
@@ -2234,17 +2284,19 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
 
    Reference:  Section 7.2 of this document
 
-
-
-
-Seddon                     Expires 9 June 2027                 [Page 40]
-
-Internet-Draft         Millisecond HTTP Durations          December 2026
-
-
 11.  References
 
 11.1.  Normative References
+
+
+
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 41]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
 
    [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
               Requirement Levels", BCP 14, RFC 2119,
@@ -2288,22 +2340,19 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
 
 11.2.  Informative References
 
-
-
-
-
-
-Seddon                     Expires 9 June 2027                 [Page 41]
-
-Internet-Draft         Millisecond HTTP Durations          December 2026
-
-
    [AZURE-CORE]
               Microsoft, "azure-core, pipeline/policies/_utils.py",
               Revision ade63f410467, November 2026,
               <https://github.com/Azure/azure-sdk-for-
               python/blob/ade63f410467/sdk/core/azure-
               core/azure/core/pipeline/policies/_utils.py>.
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 42]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
 
    [CHROMIUM-2008]
               The Chromium Authors, "Add net to the repository",
@@ -2344,20 +2393,22 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
               <https://datatracker.ietf.org/doc/html/draft-pantos-http-
               live-streaming-00>.
 
-
-
-
-
-
-Seddon                     Expires 9 June 2027                 [Page 42]
-
-Internet-Draft         Millisecond HTTP Durations          December 2026
-
-
    [HLS-05]   Pantos, R. and W. May, "HTTP Live Streaming", Internet-
               Draft draft-pantos-http-live-streaming-05, 19 November
               2010, <https://datatracker.ietf.org/doc/html/draft-pantos-
               http-live-streaming-05>.
+
+
+
+
+
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 43]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
 
    [I-D.ietf-moq-transport]
               Nandakumar, S., Vasiliev, V., Swett, I., and A. Frindell,
@@ -2403,17 +2454,17 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
               DOI 10.17487/RFC1813, June 1995,
               <https://www.rfc-editor.org/rfc/rfc1813>.
 
-
-
-Seddon                     Expires 9 June 2027                 [Page 43]
-
-Internet-Draft         Millisecond HTTP Durations          December 2026
-
-
    [RFC1970]  Narten, T., Nordmark, E., and W. Simpson, "Neighbor
               Discovery for IP Version 6 (IPv6)", RFC 1970,
               DOI 10.17487/RFC1970, August 1996,
               <https://www.rfc-editor.org/rfc/rfc1970>.
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 44]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
 
    [RFC2068]  Fielding, R., Gettys, J., Mogul, J., Frystyk, H., and T.
               Berners-Lee, "Hypertext Transfer Protocol -- HTTP/1.1",
@@ -2457,18 +2508,19 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
               DOI 10.17487/RFC7252, June 2014,
               <https://www.rfc-editor.org/rfc/rfc7252>.
 
-
-
-
-
-Seddon                     Expires 9 June 2027                 [Page 44]
-
-Internet-Draft         Millisecond HTTP Durations          December 2026
-
-
    [RFC8216]  Pantos, R., Ed. and W. May, "HTTP Live Streaming",
               RFC 8216, DOI 10.17487/RFC8216, August 2017,
               <https://www.rfc-editor.org/rfc/rfc8216>.
+
+
+
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 45]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
 
    [RFC8446]  Rescorla, E., "The Transport Layer Security (TLS) Protocol
               Version 1.3", RFC 8446, DOI 10.17487/RFC8446, August 2018,
@@ -2511,17 +2563,6 @@ Appendix A.  Examples
    These examples assume that the cache has a fine age for the response
    and that no other directive restricts reuse.
 
-
-
-
-
-
-
-Seddon                     Expires 9 June 2027                 [Page 45]
-
-Internet-Draft         Millisecond HTTP Durations          December 2026
-
-
       +===============================+=============================+
       | Policy                        | Outcome at an implementing  |
       |                               | cache                       |
@@ -2529,6 +2570,14 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
       | max-age=0, max-age-ms=200     | Fresh at 199 ms.  Stale at  |
       |                               | 200 ms.                     |
       +-------------------------------+-----------------------------+
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 46]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
+
       | max-age=1, max-age-ms=1250    | Fresh at 999 ms, 1000 ms    |
       |                               | and 1249 ms.  Stale at 1250 |
       |                               | ms.                         |
@@ -2570,14 +2619,6 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
       | max-age=0, max-age-ms=200,    | The response is not reused  |
       | no-cache                      | without validation.         |
       +-------------------------------+-----------------------------+
-
-
-
-Seddon                     Expires 9 June 2027                 [Page 46]
-
-Internet-Draft         Millisecond HTTP Durations          December 2026
-
-
       | max-age=0, max-age-ms=200,    | Fresh until 200 ms.  Can be |
       | stale-while-revalidate=0,     | served stale while          |
       | stale-while-revalidate-ms=200 | revalidating until 400 ms.  |
@@ -2585,6 +2626,14 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
       |                               | reuse and no stale window.  |
       +-------------------------------+-----------------------------+
       | max-age=1, max-age-ms=200,    | Fresh until 200 ms.  Can be |
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 47]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
+
       | stale-while-revalidate=1,     | served stale while          |
       | stale-while-revalidate-ms=200 | revalidating until 400 ms.  |
       |                               | A legacy cache uses one     |
@@ -2629,7 +2678,14 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
 
 
 
-Seddon                     Expires 9 June 2027                 [Page 47]
+
+
+
+
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 48]
 
 Internet-Draft         Millisecond HTTP Durations          December 2026
 
@@ -2685,7 +2741,7 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
 
 
 
-Seddon                     Expires 9 June 2027                 [Page 48]
+Seddon                     Expires 9 June 2027                 [Page 49]
 
 Internet-Draft         Millisecond HTTP Durations          December 2026
 
@@ -2733,20 +2789,75 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
 
                                   Table 12
 
+   The following table shows the fine age counted on a fill through
+   three caches.  A request from the cache nearest the origin server is
+   answered in 30 milliseconds, each other hop adds a round trip of 10
+   milliseconds, and processing takes no time.  Each cache sends the age
+   it counted in Age-Ms.
+
+
+
+Seddon                     Expires 9 June 2027                 [Page 50]
+
+Internet-Draft         Millisecond HTTP Durations          December 2026
+
+
+      +===============+=================+===============+==========+
+      | Cache         | Received Age-Ms | Request delay | Fine age |
+      +===============+=================+===============+==========+
+      | Nearest the   | None, from the  | 30 ms         | 30 ms    |
+      | origin server | origin server   |               |          |
+      +---------------+-----------------+---------------+----------+
+      | Middle        | 30 ms           | 40 ms         | 70 ms    |
+      +---------------+-----------------+---------------+----------+
+      | Nearest the   | 70 ms           | 50 ms         | 120 ms   |
+      | client        |                 |               |          |
+      +---------------+-----------------+---------------+----------+
+
+                                 Table 13
+
+   If each delay is divided equally between the two directions, the
+   response is about 25 milliseconds old when the last cache receives
+   it.  With max-age-ms=200, that cache can reuse it for a further 80
+   milliseconds.  The Date field does not enter the calculation, so the
+   result is the same whatever offset the origin server's clock has.
+
+   The following table shows a cache that obtains a response through a
+   cache that implements only whole seconds.
+
+    +=================+=======================+=======================+
+    | Configuration   | Received              | Outcome               |
+    +=================+=======================+=======================+
+    | The upstream is | Age: 0 and Age-Ms:    | No fine age.  The     |
+    | not a fine-age  | 175, forwarded by the | base applies, and     |
+    | source          | legacy cache          | Age-Ms is removed.    |
+    +-----------------+-----------------------+-----------------------+
+    | The upstream is | Age: 0 only           | No fine age.  Age-Ms  |
+    | not a fine-age  |                       | is not derived from   |
+    | source          |                       | Age.                  |
+    +-----------------+-----------------------+-----------------------+
+    | The upstream is | Age: 0 and Age-Ms:    | A fine age of 175 ms  |
+    | wrongly         | 175, after the legacy | plus the request      |
+    | configured as a | cache held the        | delay.  The 800 ms is |
+    | fine-age source | response for 800 ms   | hidden (Section 9.1). |
+    +-----------------+-----------------------+-----------------------+
+
+                                  Table 14
+
 Appendix B.  Alternatives Considered
 
    This appendix records designs that were considered.  It is intended
    to help discussion and can be removed before publication.
 
+   Decimal seconds:  A value such as max-age=0.2 needs no new names.  It
 
 
 
-Seddon                     Expires 9 June 2027                 [Page 49]
+Seddon                     Expires 9 June 2027                 [Page 51]
 
 Internet-Draft         Millisecond HTTP Durations          December 2026
 
 
-   Decimal seconds:  A value such as max-age=0.2 needs no new names.  It
       does not match the delta-seconds rule, and Section 4.2.1 of
       [RFC9111] encourages a cache to treat a response with such a value
       as stale.  In a targeted field it parses as a Decimal, which
@@ -2797,7 +2908,8 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
 
 
 
-Seddon                     Expires 9 June 2027                 [Page 50]
+
+Seddon                     Expires 9 June 2027                 [Page 52]
 
 Internet-Draft         Millisecond HTTP Durations          December 2026
 
@@ -2853,7 +2965,7 @@ Appendix C.  Time-Related Fields Left Unchanged
 
 
 
-Seddon                     Expires 9 June 2027                 [Page 51]
+Seddon                     Expires 9 June 2027                 [Page 53]
 
 Internet-Draft         Millisecond HTTP Durations          December 2026
 
@@ -2891,7 +3003,7 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    |                           | second precision is not supported.   |
    +---------------------------+--------------------------------------+
 
-                                 Table 13
+                                 Table 15
 
 Appendix D.  Background: Units of Time in HTTP and Other Protocols
 
@@ -2909,7 +3021,7 @@ Appendix D.  Background: Units of Time in HTTP and Other Protocols
 
 
 
-Seddon                     Expires 9 June 2027                 [Page 52]
+Seddon                     Expires 9 June 2027                 [Page 54]
 
 Internet-Draft         Millisecond HTTP Durations          December 2026
 
@@ -2965,7 +3077,7 @@ D.2.  Other Protocols
 
 
 
-Seddon                     Expires 9 June 2027                 [Page 53]
+Seddon                     Expires 9 June 2027                 [Page 55]
 
 Internet-Draft         Millisecond HTTP Durations          December 2026
 
@@ -2975,7 +3087,7 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
    microseconds, "ns" nanoseconds and "dec" decimal seconds.  Each
    browser row starts at the earliest revision examined and shows the
    unit in which that engine compared age with the freshness lifetime;
-   "fp" is floating-point seconds.  Table 14 gives the same information
+   "fp" is floating-point seconds.  Table 16 gives the same information
    with its sources.
 
     +=================+=========+==============+========+=============+
@@ -3021,7 +3133,7 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
 
 
 
-Seddon                     Expires 9 June 2027                 [Page 54]
+Seddon                     Expires 9 June 2027                 [Page 56]
 
 Internet-Draft         Millisecond HTTP Durations          December 2026
 
@@ -3065,7 +3177,7 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
     | [WEBKIT-2009]   |         |              |        |             |
     +-----------------+---------+--------------+--------+-------------+
 
-              Table 14: Dates and Units Shown in the Timeline
+              Table 16: Dates and Units Shown in the Timeline
 
 
 
@@ -3077,7 +3189,7 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
 
 
 
-Seddon                     Expires 9 June 2027                 [Page 55]
+Seddon                     Expires 9 June 2027                 [Page 57]
 
 Internet-Draft         Millisecond HTTP Durations          December 2026
 
@@ -3111,7 +3223,7 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
 
 D.3.  Implementations
 
-   Table 15 groups eleven browser engines and caches whose source was
+   Table 17 groups eleven browser engines and caches whose source was
    examined in November 2026 by the resolution at which each compared
    the age of a stored response with its freshness lifetime.
 
@@ -3133,7 +3245,7 @@ D.3.  Implementations
 
 
 
-Seddon                     Expires 9 June 2027                 [Page 56]
+Seddon                     Expires 9 June 2027                 [Page 58]
 
 Internet-Draft         Millisecond HTTP Durations          December 2026
 
@@ -3154,7 +3266,7 @@ Internet-Draft         Millisecond HTTP Durations          December 2026
     | throughout        | Server, HAProxy cache                      |
     +-------------------+--------------------------------------------+
 
-        Table 15: Resolution of the Freshness Decision in Surveyed
+        Table 17: Resolution of the Freshness Decision in Surveyed
                              Implementations
 
    The unit in parentheses is that in which the implementation measured
@@ -3189,17 +3301,19 @@ Appendix E.  Implementation Status
 
 
 
-Seddon                     Expires 9 June 2027                 [Page 57]
+Seddon                     Expires 9 June 2027                 [Page 59]
 
 Internet-Draft         Millisecond HTTP Durations          December 2026
 
 
-   The base implementations are on the http-cache-millisecond-freshness
-   branches.  Additional lifetime variation and the 304 age fixes are on
-   the cache-fine-jitter branches.  Current inspected source revisions
-   are nginx ba93e9689fbd0e13648d14b4e9c2ae9bc539af7f and Traffic Server
-   e7d81b18c (6 December 2026); these identify source, not the builds
-   used by historical measurements.
+   The implementations are on the http-cache-millisecond-freshness
+   branches, which include the lifetime variation and the 304 age fixes.
+   Tests that a fine age does not use Date, and of the age counted
+   across tiers, are on the fine-age-clocks branches, which change no
+   server source.  Current inspected source revisions are nginx
+   ba93e9689fbd0e13648d14b4e9c2ae9bc539af7f and Traffic Server e7d81b18c
+   (6 December 2026); these identify source, not the builds used by
+   historical measurements.
 
    Mixed chains accepted each other's Age and Age-Ms in both orders.
    Both prototypes have the same author: this is interoperability
@@ -3243,6 +3357,4 @@ Author's Address
 
 
 
-
-
-Seddon                     Expires 9 June 2027                 [Page 58]
+Seddon                     Expires 9 June 2027                 [Page 60]

@@ -66,7 +66,9 @@ To see only the prototypes' changes: [nginx compare](https://github.com/randomiz
 
 Each branch also has a pull request against its own fork's `master`, for reading and commenting on the diff. They are not for merging and are not proposed to the upstream projects: [nginx #13](https://github.com/randomizedcoder/nginx/pull/13) · [nginx-tests #1](https://github.com/randomizedcoder/nginx-tests/pull/1) · [trafficserver #1](https://github.com/randomizedcoder/trafficserver/pull/1)
 
-Lifetime jitter and the age on a 304 are on a second branch, `cache-fine-jitter`, in each repository, with a pull request against the branch above that shows only those changes: [nginx #14](https://github.com/randomizedcoder/nginx/pull/14) · [nginx-tests #2](https://github.com/randomizedcoder/nginx-tests/pull/2) · [trafficserver #2](https://github.com/randomizedcoder/trafficserver/pull/2)
+Lifetime jitter and the age on a 304 were developed on a branch, `cache-fine-jitter`, in each repository, and merged into the branch above on 9 December 2026: [nginx #14](https://github.com/randomizedcoder/nginx/pull/14) · [nginx-tests #2](https://github.com/randomizedcoder/nginx-tests/pull/2) · [trafficserver #2](https://github.com/randomizedcoder/trafficserver/pull/2)
+
+Tests that a fine age does not use `Date` and that each tier counts the delays above it are on a branch, `fine-age-clocks`, in each repository, with a pull request against the branch above: [nginx #15](https://github.com/randomizedcoder/nginx/pull/15) · [nginx-tests #3](https://github.com/randomizedcoder/nginx-tests/pull/3) · [trafficserver #3](https://github.com/randomizedcoder/trafficserver/pull/3)
 
 ## Contributing
 

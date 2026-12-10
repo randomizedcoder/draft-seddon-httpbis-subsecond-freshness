@@ -792,9 +792,22 @@ resident_time       = now - response_time
 current_age         = corrected_age_value + resident_time
 ~~~
 
-The apparent_age calculation of {{Section 4.2.3 of RFC9111}} relies on the
-Date header field, which has a resolution of one second. A cache MAY omit
-it when calculating a fine age for a response from a fine-age source.
+A cache MUST NOT include the apparent_age of {{Section 4.2.3 of RFC9111}}
+in a fine age. The apparent_age is calculated from the Date header field,
+which has a resolution of one second and is set by the origin server's
+clock. A response generated 900 milliseconds into a second has an
+apparent_age of at least 900 milliseconds when it arrives, and any offset
+between the two clocks changes it further. A fine age is instead a sum of
+intervals, each measured by a single cache's clock. The caches on a path
+therefore do not need to agree on the time of day; each needs to measure
+elapsed time correctly.
+
+{{Section 4.2.3 of RFC9111}} already permits a cache to use the
+corrected_age_value alone. It describes the calculation with apparent_age
+as a more conservative one, for paths where very old cache implementations
+might not insert Age. For a fine age, the configuration required by
+{{receive}} takes the place of that check. The calculation of the Age
+field value for a response that has no fine age is unchanged.
 
 A cache SHOULD use a monotonic clock to measure response_delay and
 resident_time. The accounting MUST include time during which the cache was
@@ -824,6 +837,18 @@ requests has a resolution no finer than the interval between readings. A
 cache MUST NOT report an age in Age-Ms, or a remaining lifetime in ttl-ms,
 with a finer resolution than this. A recipient cannot assume that a
 received value is accurate to one millisecond.
+
+On a path through several caches, a response that is fetched through every
+tier has part of its age counted more than once. The request delay measured
+by each cache includes the time that the caches above it spent obtaining
+the response, and that time is already in the age they report.
+{{examples}} shows a fill through three caches that counts 120 milliseconds
+for a response about 25 milliseconds old. The age is overstated, never
+understated, so the error shortens reuse. It is largest when every tier
+fetches at once, as at the start of an event, and smaller when an upstream
+cache answers from storage. This document does not correct it: a
+correction would need the time that each upstream cache spent waiting,
+which no field carries.
 
 ## Calculating Freshness {#freshness}
 
@@ -1072,6 +1097,10 @@ limit:
   the validation can help requests that arrive within it, but requests
   after it ends might block. Operators should size it for the validation
   latency distribution, including queueing and failures.
+- On a path through several caches, a fill counts the upstream delays
+  once at each cache ({{fine-age}}). The lifetime needs to exceed the age
+  counted at the cache nearest the client after a fill, which can be
+  several times the one-way delay.
 - Timer granularity and scheduling delay on a loaded host can amount to
   several milliseconds. The rounding rule in {{fine-age}} ensures that such
   delay shortens reuse and never extends it.
@@ -1272,7 +1301,8 @@ document does about each. Not all are solved; the Status column says which.
 
 A fine timestamp must reflect the resolution of the clock readings used,
 including the request delay. Implementers need to test coarse clocks,
-clock faults, restart accounting, policy fallback, 304 validation and
+clock faults, a skewed or truncated Date, fills through several caches,
+restart accounting, policy fallback, 304 validation and
 recipient-specific generation of age metadata. Tests should assert the
 age fields as well as cache status and demonstrate that removing a fix
 makes its regression test fail.
@@ -1394,7 +1424,9 @@ is not a reason to lengthen reuse.
 
 A fine age depends on elapsed time measured at each cache. A clock step, a
 suspend, a restart or a restored snapshot can make a stored response appear
-younger than it is. {{fine-age}} requires a cache to account for that time
+younger than it is. An offset between the clocks of different caches, or
+between a cache and the origin server, does not affect a fine age, which
+uses only elapsed time. {{fine-age}} requires a cache to account for that time
 or to stop relying on the affected fine age, after which the base policy
 applies.
 
@@ -1503,6 +1535,7 @@ Confirm that none of the following is true:
 | A duration stands in for a restriction | No response relies on a fine directive, or on `max-age=0`, where no-store, no-cache or private is needed ({{sec-fallback}}). |
 | Fine timing is sent by default | No cache sends Age-Ms or ttl-ms to user agents, or to every recipient, without a decision to do so ({{sec-privacy}}). |
 | An origin sends Age-Ms | No origin server generates Age-Ms, and no cache forwards an Age-Ms value it did not use ({{generate}}, {{receive}}). |
+| Age depends on Date | No fine age includes an age calculated from the Date header field, so clock offset from the origin server has no effect ({{fine-age}}). |
 | Age is rounded down or jittered | No cache lowers or randomises Age-Ms; coarsening rounds up, with both age fields from one estimate ({{generate}}). |
 | Freshness is treated as a deadline | No application treats a fine lifetime as a limit on delivery age or as evidence that data is current ({{timeliness}}). |
 | A retry hint replaces client limits | No client drops its own backoff, attempt or concurrency limits because of Retry-After-Ms ({{sec-retry}}). |
@@ -1629,6 +1662,33 @@ a sender that it is configured to treat as a fine-age source.
 | Cache | `Age: 1, 5` and `Age-Ms: 1075` | None. Age recovery under RFC 9111 still applies. |
 | Cache | `Age: 0` and `Age-Ms: 175;tag="a,b"` | 175 ms. The comma is inside a parameter, which is ignored. |
 | Cache | `Age: 0` and `AGE-MS: 175` | 175 ms. Field names are case-insensitive. |
+
+The following table shows the fine age counted on a fill through three
+caches. A request from the cache nearest the origin server is answered
+in 30 milliseconds, each other hop adds a round trip of 10 milliseconds,
+and processing takes no time. Each cache sends the age it counted in
+Age-Ms.
+
+| Cache | Received Age-Ms | Request delay | Fine age |
+|---|---|---|---|
+| Nearest the origin server | None, from the origin server | 30 ms | 30 ms |
+| Middle | 30 ms | 40 ms | 70 ms |
+| Nearest the client | 70 ms | 50 ms | 120 ms |
+
+If each delay is divided equally between the two directions, the response
+is about 25 milliseconds old when the last cache receives it. With
+`max-age-ms=200`, that cache can reuse it for a further 80 milliseconds.
+The Date field does not enter the calculation, so the result is the same
+whatever offset the origin server's clock has.
+
+The following table shows a cache that obtains a response through a cache
+that implements only whole seconds.
+
+| Configuration | Received | Outcome |
+|---|---|---|
+| The upstream is not a fine-age source | `Age: 0` and `Age-Ms: 175`, forwarded by the legacy cache | No fine age. The base applies, and Age-Ms is removed. |
+| The upstream is not a fine-age source | `Age: 0` only | No fine age. Age-Ms is not derived from Age. |
+| The upstream is wrongly configured as a fine-age source | `Age: 0` and `Age-Ms: 175`, after the legacy cache held the response for 800 ms | A fine age of 175 ms plus the request delay. The 800 ms is hidden ({{sec-age}}). |
 
 # Alternatives Considered {#alternatives}
 
@@ -1868,12 +1928,14 @@ no ttl-ms diagnostic implementation. Neither consumes Retry-After-Ms or
 wait-ms. Both have documented conformance gaps, including fine stale
 windows with Expires-only freshness and elapsed-time accounting limits.
 
-The base implementations are on the http-cache-millisecond-freshness
-branches. Additional lifetime variation and the 304 age fixes are on the
-cache-fine-jitter branches. Current inspected source revisions are nginx
-ba93e9689fbd0e13648d14b4e9c2ae9bc539af7f and Traffic Server
-e7d81b18c (6 December 2026); these identify source, not the builds used by
-historical measurements.
+The implementations are on the http-cache-millisecond-freshness
+branches, which include the lifetime variation and the 304 age fixes.
+Tests that a fine age does not use Date, and of the age counted across
+tiers, are on the fine-age-clocks branches, which change no server
+source. Current inspected source revisions are nginx
+ba93e9689fbd0e13648d14b4e9c2ae9bc539af7f and Traffic Server e7d81b18c (6
+December 2026); these identify source, not the builds used by historical
+measurements.
 
 Mixed chains accepted each other's Age and Age-Ms in both orders. Both
 prototypes have the same author: this is interoperability between two

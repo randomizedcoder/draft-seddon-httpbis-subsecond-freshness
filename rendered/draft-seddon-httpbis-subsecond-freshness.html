@@ -1672,7 +1672,7 @@ polling, on the coordination of refreshes and on network delay
 <p id="section-1-14">The arithmetic is not new to every implementation. Of eleven browser
 engines and caches whose source was examined in November 2026, four
 compared age with the freshness lifetime at a resolution finer than one
-second (<a href="#survey" class="auto internal xref">Table 15</a>). None can be given a sub-second lifetime by a standard
+second (<a href="#survey" class="auto internal xref">Table 17</a>). None can be given a sub-second lifetime by a standard
 field. <a href="#background" class="auto internal xref">Appendix D</a> gives the history of the whole-second unit and the
 units used by other protocols.<a href="#section-1-14" class="pilcrow">¶</a></p>
 <div id="this-document">
@@ -2409,44 +2409,67 @@ resident_time       = now - response_time
 current_age         = corrected_age_value + resident_time
 </pre><a href="#section-6.1-4" class="pilcrow">¶</a>
 </div>
-<p id="section-6.1-5">The apparent_age calculation of <span><a href="https://rfc-editor.org/rfc/rfc9111#section-4.2.3" class="relref">Section 4.2.3</a> of [<a href="#RFC9111" class="cite xref">RFC9111</a>]</span> relies on the
-Date header field, which has a resolution of one second. A cache <span class="bcp14">MAY</span> omit
-it when calculating a fine age for a response from a fine-age source.<a href="#section-6.1-5" class="pilcrow">¶</a></p>
-<p id="section-6.1-6">A cache <span class="bcp14">SHOULD</span> use a monotonic clock to measure response_delay and
+<p id="section-6.1-5">A cache <span class="bcp14">MUST NOT</span> include the apparent_age of <span><a href="https://rfc-editor.org/rfc/rfc9111#section-4.2.3" class="relref">Section 4.2.3</a> of [<a href="#RFC9111" class="cite xref">RFC9111</a>]</span>
+in a fine age. The apparent_age is calculated from the Date header field,
+which has a resolution of one second and is set by the origin server's
+clock. A response generated 900 milliseconds into a second has an
+apparent_age of at least 900 milliseconds when it arrives, and any offset
+between the two clocks changes it further. A fine age is instead a sum of
+intervals, each measured by a single cache's clock. The caches on a path
+therefore do not need to agree on the time of day; each needs to measure
+elapsed time correctly.<a href="#section-6.1-5" class="pilcrow">¶</a></p>
+<p id="section-6.1-6"><span><a href="https://rfc-editor.org/rfc/rfc9111#section-4.2.3" class="relref">Section 4.2.3</a> of [<a href="#RFC9111" class="cite xref">RFC9111</a>]</span> already permits a cache to use the
+corrected_age_value alone. It describes the calculation with apparent_age
+as a more conservative one, for paths where very old cache implementations
+might not insert Age. For a fine age, the configuration required by
+<a href="#receive" class="auto internal xref">Section 4.2</a> takes the place of that check. The calculation of the Age
+field value for a response that has no fine age is unchanged.<a href="#section-6.1-6" class="pilcrow">¶</a></p>
+<p id="section-6.1-7">A cache <span class="bcp14">SHOULD</span> use a monotonic clock to measure response_delay and
 resident_time. The accounting <span class="bcp14">MUST</span> include time during which the cache was
 not running or the system was suspended; a clock being monotonic does not
 establish that it counts that time. If an event makes the accounting
 uncertain, the cache <span class="bcp14">MUST</span> cease to rely on the affected fine age. A stored
 response does not gain freshness as a result of such an event. In
-particular:<a href="#section-6.1-6" class="pilcrow">¶</a></p>
+particular:<a href="#section-6.1-7" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-6.1-7.1">
-            <p id="section-6.1-7.1.1">A gradual adjustment to the rate of a clock (a slew) preserves elapsed
-time and does not affect the fine age.<a href="#section-6.1-7.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-6.1-8.1">
+            <p id="section-6.1-8.1.1">A gradual adjustment to the rate of a clock (a slew) preserves elapsed
+time and does not affect the fine age.<a href="#section-6.1-8.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-6.1-7.2">
-            <p id="section-6.1-7.2.1">A discontinuous change to a clock (a step) loses the fine age of every
-response whose elapsed time was measured with that clock.<a href="#section-6.1-7.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-6.1-8.2">
+            <p id="section-6.1-8.2.1">A discontinuous change to a clock (a step) loses the fine age of every
+response whose elapsed time was measured with that clock.<a href="#section-6.1-8.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-6.1-7.3">
-            <p id="section-6.1-7.3.1">A restart loses the fine age unless the cache has recorded enough to
-account for the time it was not running.<a href="#section-6.1-7.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-6.1-8.3">
+            <p id="section-6.1-8.3.1">A restart loses the fine age unless the cache has recorded enough to
+account for the time it was not running.<a href="#section-6.1-8.3.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-6.1-7.4">
-            <p id="section-6.1-7.4.1">A restore of older clock or cache state, such as a virtual machine
-snapshot, loses the fine age of the affected responses.<a href="#section-6.1-7.4.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-6.1-8.4">
+            <p id="section-6.1-8.4.1">A restore of older clock or cache state, such as a virtual machine
+snapshot, loses the fine age of the affected responses.<a href="#section-6.1-8.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-6.1-8">A cache whose clock has a coarser resolution than one millisecond <span class="bcp14">MUST</span>
+<p id="section-6.1-9">A cache whose clock has a coarser resolution than one millisecond <span class="bcp14">MUST</span>
 round each age up, and each lifetime and stale window down, to that
 resolution. This is consistent with the treatment of Expires in
-<span><a href="https://rfc-editor.org/rfc/rfc9111#section-4.2" class="relref">Section 4.2</a> of [<a href="#RFC9111" class="cite xref">RFC9111</a>]</span>.<a href="#section-6.1-8" class="pilcrow">¶</a></p>
-<p id="section-6.1-9">The resolution that matters is that of the readings actually used. An
+<span><a href="https://rfc-editor.org/rfc/rfc9111#section-4.2" class="relref">Section 4.2</a> of [<a href="#RFC9111" class="cite xref">RFC9111</a>]</span>.<a href="#section-6.1-9" class="pilcrow">¶</a></p>
+<p id="section-6.1-10">The resolution that matters is that of the readings actually used. An
 implementation that reads its clock once and reuses the value for later
 requests has a resolution no finer than the interval between readings. A
 cache <span class="bcp14">MUST NOT</span> report an age in Age-Ms, or a remaining lifetime in ttl-ms,
 with a finer resolution than this. A recipient cannot assume that a
-received value is accurate to one millisecond.<a href="#section-6.1-9" class="pilcrow">¶</a></p>
+received value is accurate to one millisecond.<a href="#section-6.1-10" class="pilcrow">¶</a></p>
+<p id="section-6.1-11">On a path through several caches, a response that is fetched through every
+tier has part of its age counted more than once. The request delay measured
+by each cache includes the time that the caches above it spent obtaining
+the response, and that time is already in the age they report.
+<a href="#examples" class="auto internal xref">Appendix A</a> shows a fill through three caches that counts 120 milliseconds
+for a response about 25 milliseconds old. The age is overstated, never
+understated, so the error shortens reuse. It is largest when every tier
+fetches at once, as at the start of an event, and smaller when an upstream
+cache answers from storage. This document does not correct it: a
+correction would need the time that each upstream cache spent waiting,
+which no field carries.<a href="#section-6.1-11" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="freshness">
@@ -2784,9 +2807,15 @@ after it ends might block. Operators should size it for the validation
 latency distribution, including queueing and failures.<a href="#section-8.4-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-8.4-2.3">
-            <p id="section-8.4-2.3.1">Timer granularity and scheduling delay on a loaded host can amount to
+            <p id="section-8.4-2.3.1">On a path through several caches, a fill counts the upstream delays
+once at each cache (<a href="#fine-age" class="auto internal xref">Section 6.1</a>). The lifetime needs to exceed the age
+counted at the cache nearest the client after a fill, which can be
+several times the one-way delay.<a href="#section-8.4-2.3.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-8.4-2.4">
+            <p id="section-8.4-2.4.1">Timer granularity and scheduling delay on a loaded host can amount to
 several milliseconds. The rounding rule in <a href="#fine-age" class="auto internal xref">Section 6.1</a> ensures that such
-delay shortens reuse and never extends it.<a href="#section-8.4-2.3.1" class="pilcrow">¶</a></p>
+delay shortens reuse and never extends it.<a href="#section-8.4-2.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-8.4-3">A sender is advised to choose values that remain acceptable if a cache
@@ -3058,7 +3087,8 @@ document does about each. Not all are solved; the Status column says which.<a hr
         </h3>
 <p id="section-8.12-1">A fine timestamp must reflect the resolution of the clock readings used,
 including the request delay. Implementers need to test coarse clocks,
-clock faults, restart accounting, policy fallback, 304 validation and
+clock faults, a skewed or truncated Date, fills through several caches,
+restart accounting, policy fallback, 304 validation and
 recipient-specific generation of age metadata. Tests should assert the
 age fields as well as cache status and demonstrate that removing a fix
 makes its regression test fail.<a href="#section-8.12-1" class="pilcrow">¶</a></p>
@@ -3207,7 +3237,9 @@ is not a reason to lengthen reuse.<a href="#section-9.5-2" class="pilcrow">¶</a
         </h3>
 <p id="section-9.6-1">A fine age depends on elapsed time measured at each cache. A clock step, a
 suspend, a restart or a restored snapshot can make a stored response appear
-younger than it is. <a href="#fine-age" class="auto internal xref">Section 6.1</a> requires a cache to account for that time
+younger than it is. An offset between the clocks of different caches, or
+between a cache and the origin server, does not affect a fine age, which
+uses only elapsed time. <a href="#fine-age" class="auto internal xref">Section 6.1</a> requires a cache to account for that time
 or to stop relying on the affected fine age, after which the base policy
 applies.<a href="#section-9.6-1" class="pilcrow">¶</a></p>
 <p id="section-9.6-2">What remains: an implementation cannot detect every such event. A restore
@@ -3406,6 +3438,10 @@ and protection assumptions hold.<a href="#section-9.10-1" class="pilcrow">¶</a>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">An origin sends Age-Ms</td>
               <td class="text-left" rowspan="1" colspan="1">No origin server generates Age-Ms, and no cache forwards an Age-Ms value it did not use (<a href="#generate" class="auto internal xref">Section 4.1</a>, <a href="#receive" class="auto internal xref">Section 4.2</a>).</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Age depends on Date</td>
+              <td class="text-left" rowspan="1" colspan="1">No fine age includes an age calculated from the Date header field, so clock offset from the origin server has no effect (<a href="#fine-age" class="auto internal xref">Section 6.1</a>).</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Age is rounded down or jittered</td>
@@ -4052,6 +4088,79 @@ a sender that it is configured to treat as a fine-age source.<a href="#appendix-
           </tr>
         </tbody>
       </table>
+<p id="appendix-A-7">The following table shows the fine age counted on a fill through three
+caches. A request from the cache nearest the origin server is answered
+in 30 milliseconds, each other hop adds a round trip of 10 milliseconds,
+and processing takes no time. Each cache sends the age it counted in
+Age-Ms.<a href="#appendix-A-7" class="pilcrow">¶</a></p>
+<table class="center" id="table-13">
+        <caption><a href="#table-13" class="selfRef">Table 13</a></caption>
+<thead>
+          <tr>
+            <th class="text-left" rowspan="1" colspan="1">Cache</th>
+            <th class="text-left" rowspan="1" colspan="1">Received Age-Ms</th>
+            <th class="text-left" rowspan="1" colspan="1">Request delay</th>
+            <th class="text-left" rowspan="1" colspan="1">Fine age</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Nearest the origin server</td>
+            <td class="text-left" rowspan="1" colspan="1">None, from the origin server</td>
+            <td class="text-left" rowspan="1" colspan="1">30 ms</td>
+            <td class="text-left" rowspan="1" colspan="1">30 ms</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Middle</td>
+            <td class="text-left" rowspan="1" colspan="1">30 ms</td>
+            <td class="text-left" rowspan="1" colspan="1">40 ms</td>
+            <td class="text-left" rowspan="1" colspan="1">70 ms</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Nearest the client</td>
+            <td class="text-left" rowspan="1" colspan="1">70 ms</td>
+            <td class="text-left" rowspan="1" colspan="1">50 ms</td>
+            <td class="text-left" rowspan="1" colspan="1">120 ms</td>
+          </tr>
+        </tbody>
+      </table>
+<p id="appendix-A-9">If each delay is divided equally between the two directions, the response
+is about 25 milliseconds old when the last cache receives it. With
+<code>max-age-ms=200</code>, that cache can reuse it for a further 80 milliseconds.
+The Date field does not enter the calculation, so the result is the same
+whatever offset the origin server's clock has.<a href="#appendix-A-9" class="pilcrow">¶</a></p>
+<p id="appendix-A-10">The following table shows a cache that obtains a response through a cache
+that implements only whole seconds.<a href="#appendix-A-10" class="pilcrow">¶</a></p>
+<table class="center" id="table-14">
+        <caption><a href="#table-14" class="selfRef">Table 14</a></caption>
+<thead>
+          <tr>
+            <th class="text-left" rowspan="1" colspan="1">Configuration</th>
+            <th class="text-left" rowspan="1" colspan="1">Received</th>
+            <th class="text-left" rowspan="1" colspan="1">Outcome</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">The upstream is not a fine-age source</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>Age: 0</code> and <code>Age-Ms: 175</code>, forwarded by the legacy cache</td>
+            <td class="text-left" rowspan="1" colspan="1">No fine age. The base applies, and Age-Ms is removed.</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">The upstream is not a fine-age source</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>Age: 0</code> only</td>
+            <td class="text-left" rowspan="1" colspan="1">No fine age. Age-Ms is not derived from Age.</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">The upstream is wrongly configured as a fine-age source</td>
+            <td class="text-left" rowspan="1" colspan="1">
+              <code>Age: 0</code> and <code>Age-Ms: 175</code>, after the legacy cache held the response for 800 ms</td>
+            <td class="text-left" rowspan="1" colspan="1">A fine age of 175 ms plus the request delay. The 800 ms is hidden (<a href="#sec-age" class="auto internal xref">Section 9.1</a>).</td>
+          </tr>
+        </tbody>
+      </table>
 </section>
 </div>
 <div id="alternatives">
@@ -4152,8 +4261,8 @@ field is advised to ignore it, losing the whole-second value as well.<a href="#a
 changed by this document. A response whose freshness comes from Expires or
 from a heuristic therefore keeps a whole-second lifetime
 (<span><a href="https://rfc-editor.org/rfc/rfc9111#section-4.2" class="relref">Section 4.2</a> of [<a href="#RFC9111" class="cite xref">RFC9111</a>]</span>).<a href="#appendix-C-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-13">
-        <caption><a href="#table-13" class="selfRef">Table 13</a></caption>
+<table class="center" id="table-15">
+        <caption><a href="#table-15" class="selfRef">Table 15</a></caption>
 <thead>
           <tr>
             <th class="text-left" rowspan="1" colspan="1">Field or parameter</th>
@@ -4260,12 +4369,12 @@ WebKit                                  fp----------------&gt; fp
 shows any later change: "s" is whole seconds, "ms" milliseconds, "us" microseconds, "ns" nanoseconds and "dec" decimal
 seconds. Each browser row starts at the earliest revision examined and
 shows the unit in which that engine compared age with the freshness
-lifetime; "fp" is floating-point seconds. <a href="#timeline-data" class="auto internal xref">Table 14</a> gives the same
+lifetime; "fp" is floating-point seconds. <a href="#timeline-data" class="auto internal xref">Table 16</a> gives the same
 information with its sources.<a href="#appendix-D.2-3" class="pilcrow">¶</a></p>
 <span id="name-dates-and-units-shown-in-th"></span><div id="timeline-data">
-<table class="center" id="table-14">
+<table class="center" id="table-16">
           <caption>
-<a href="#table-14" class="selfRef">Table 14</a>:
+<a href="#table-16" class="selfRef">Table 16</a>:
 <a href="#name-dates-and-units-shown-in-th" class="selfRef">Dates and Units Shown in the Timeline</a>
           </caption>
 <thead>
@@ -4440,14 +4549,14 @@ None of these dates marks a move from whole seconds.<a href="#appendix-D.2-7" cl
         <h3 id="name-implementations">
 <a href="#appendix-D.3" class="section-number selfRef">D.3. </a><a href="#name-implementations" class="section-name selfRef">Implementations</a>
         </h3>
-<p id="appendix-D.3-1"><a href="#survey" class="auto internal xref">Table 15</a> groups eleven
+<p id="appendix-D.3-1"><a href="#survey" class="auto internal xref">Table 17</a> groups eleven
 browser engines and caches whose source was examined in November 2026 by
 the resolution at which each compared the age of a stored response with
 its freshness lifetime.<a href="#appendix-D.3-1" class="pilcrow">¶</a></p>
 <span id="name-resolution-of-the-freshness"></span><div id="survey">
-<table class="center" id="table-15">
+<table class="center" id="table-17">
           <caption>
-<a href="#table-15" class="selfRef">Table 15</a>:
+<a href="#table-17" class="selfRef">Table 17</a>:
 <a href="#name-resolution-of-the-freshness" class="selfRef">Resolution of the Freshness Decision in Surveyed Implementations</a>
           </caption>
 <thead>
@@ -4501,12 +4610,14 @@ Server also implements max-stale-ms and targeted cache control, but has
 no ttl-ms diagnostic implementation. Neither consumes Retry-After-Ms or
 wait-ms. Both have documented conformance gaps, including fine stale
 windows with Expires-only freshness and elapsed-time accounting limits.<a href="#appendix-E-2" class="pilcrow">¶</a></p>
-<p id="appendix-E-3">The base implementations are on the http-cache-millisecond-freshness
-branches. Additional lifetime variation and the 304 age fixes are on the
-cache-fine-jitter branches. Current inspected source revisions are nginx
-ba93e9689fbd0e13648d14b4e9c2ae9bc539af7f and Traffic Server
-e7d81b18c (6 December 2026); these identify source, not the builds used by
-historical measurements.<a href="#appendix-E-3" class="pilcrow">¶</a></p>
+<p id="appendix-E-3">The implementations are on the http-cache-millisecond-freshness
+branches, which include the lifetime variation and the 304 age fixes.
+Tests that a fine age does not use Date, and of the age counted across
+tiers, are on the fine-age-clocks branches, which change no server
+source. Current inspected source revisions are nginx
+ba93e9689fbd0e13648d14b4e9c2ae9bc539af7f and Traffic Server e7d81b18c (6
+December 2026); these identify source, not the builds used by historical
+measurements.<a href="#appendix-E-3" class="pilcrow">¶</a></p>
 <p id="appendix-E-4">Mixed chains accepted each other's Age and Age-Ms in both orders. Both
 prototypes have the same author: this is interoperability between two
 implementations of one reading of the draft, not evidence from independent

@@ -5,8 +5,10 @@
 
 An individual discussion proposal for the HTTP Working Group: express a
 200 ms cache lifetime and carry fractional age between configured caches,
-while retaining a sender-chosen whole-second fallback. This is not an
-adopted WG document and has not been submitted to the datatracker.
+while retaining a sender-chosen whole-second fallback. It is an
+individual Internet-Draft,
+[draft-seddon-httpbis-subsecond-freshness](https://datatracker.ietf.org/doc/draft-seddon-httpbis-subsecond-freshness/),
+not an adopted WG document.
 
 **[Read the rendered draft](https://randomizedcoder.github.io/draft-seddon-httpbis-subsecond-freshness/rendered/draft-seddon-httpbis-subsecond-freshness.html)** ·
 **[Two-minute summary](docs/one-pager.md)** · **[Try the demo](nix/README.md#reference-demo)**

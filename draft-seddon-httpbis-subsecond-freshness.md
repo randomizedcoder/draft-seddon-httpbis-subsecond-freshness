@@ -6,7 +6,7 @@ category: std
 docname: draft-seddon-httpbis-subsecond-freshness-latest
 submissiontype: IETF
 number:
-date: 2026-12-06
+date: 2026-12-20
 consensus: true
 v: 3
 area: "Web and Internet Transport"
@@ -214,7 +214,9 @@ Age header field carries whole seconds. A cache that reports an estimated
 age of 900 milliseconds as `Age: 0` cannot tell the next cache about those
 900 milliseconds. A millisecond lifetime therefore needs age information
 of matching resolution, or a downstream cache cannot determine how much
-freshness remains.
+freshness remains. It does not need a Date header field of matching
+resolution: a fine age is a sum of intervals that each cache measures
+with its own clock, and Date does not enter it ({{fine-age}}).
 
 This document defines integer millisecond companions for the cache
 directives that carry a duration and for the age information. For

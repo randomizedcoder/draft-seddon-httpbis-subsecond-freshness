@@ -32,3 +32,4 @@ report.xml
 !/nix/index.html
 # The committed render, written by "nix run .#render".
 !/rendered/*
+__pycache__/

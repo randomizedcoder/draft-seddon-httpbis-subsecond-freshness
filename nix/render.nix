@@ -1,4 +1,9 @@
-{ pkgs, src }:
+{
+  pkgs,
+  src,
+  # Empty for the committed "-latest" render; two digits for a numbered one.
+  rev ? "",
+}:
 let
   stem = "draft-seddon-httpbis-subsecond-freshness";
   # The version is the document date, so the two cannot disagree.
@@ -8,7 +13,7 @@ let
 in
 assert pkgs.lib.assertMsg (dateLine != null) "${stem}.md needs a 'date: YYYY-MM-DD' line";
 pkgs.stdenvNoCC.mkDerivation {
-  pname = "subsecond-freshness-draft";
+  pname = "subsecond-freshness-draft${pkgs.lib.optionalString (rev != "") "-${rev}"}";
   version = builtins.head dateLine;
   src = pkgs.lib.fileset.toSource {
     root = src;
@@ -27,7 +32,7 @@ pkgs.stdenvNoCC.mkDerivation {
   dontConfigure = true;
   buildPhase = ''
     runHook preBuild
-    bash nix/scripts/render.sh "$out"
+    bash nix/scripts/render.sh "$out" ${rev}
     runHook postBuild
   '';
   dontInstall = true;

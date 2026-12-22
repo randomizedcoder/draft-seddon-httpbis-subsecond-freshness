@@ -6,7 +6,7 @@ category: std
 docname: draft-seddon-httpbis-subsecond-freshness-latest
 submissiontype: IETF
 number:
-date: 2026-12-20
+date: 2026-12-21
 consensus: true
 v: 3
 area: "Web and Internet Transport"

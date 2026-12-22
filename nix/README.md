@@ -6,7 +6,9 @@ Run from the public repository root:
 nix build                 # XML, HTML and text under result/
 nix run .#render          # Refresh the committed copy in rendered/
 nix build .#site          # The same files under result/, without touching rendered/
-nix flake check           # Render plus links, bibliography and result formats
+nix flake check           # Render plus links, bibliography, result formats and idnits3
+nix run .#submission -- 01   # versioned/draft-...-01.{xml,txt,html}, checked by idnits3
+nix run .#idnits -- FILE     # idnits3 3.3.0, the version the datatracker ran on -00
 nix develop               # Same tools for editing
 nix fmt                   # Format the Nix files
 ```
@@ -39,6 +41,14 @@ nix flake check
 ```
 
 Commit `rendered/` with the source change. Nothing here submits drafts to the IETF or creates releases.
+
+## Submitting a revision
+
+kramdown-rfc still writes some RFC 7991 v2 elements (`spanx`, `list`, `texttable`), which idnits3 reports as deprecated. The render converts them with `xml2rfc --v2v3`, drops the empty `organization` element kramdown-rfc writes for an author without one, empties table cells that hold only a non-breaking space, and replaces tabs from bibxml abstracts with spaces.
+
+`idnits.nix` packages idnits3 from the `ietf-tools/idnits` tag 3.3.0, the version the datatracker reported for -00. `nix flake check` runs it offline in submission mode on a copy named as placeholder revision 99, and fails on any warning or error; the one comment left is BCP 14's non-breaking space. `check.py --nits` is a stricter local check (no non-ASCII beyond that space), with table-driven tests in `scripts/test_check.py`. Online lookups, such as downrefs, need the network, so only the submission app runs them.
+
+To build a revision, tag the previous one, set `date:` to the upload day, then run `nix run .#submission -- NN`; it runs idnits3 online and stops on a warning. Upload `versioned/draft-seddon-httpbis-subsecond-freshness-NN.xml` at <https://datatracker.ietf.org/submit/>; the datatracker runs idnits3 again and shows its report before posting.
 
 ## Reference demo
 

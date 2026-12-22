@@ -3,6 +3,7 @@
   src,
   draft,
   site,
+  idnits,
 }:
 let
   nixFiles = pkgs.lib.fileset.toSource {
@@ -29,6 +30,31 @@ in
     python3 ${./scripts/check.py} ${src}
     touch "$out"
   '';
+  # The local stand-in for the datatracker's idnits3 checks.
+  nits = pkgs.runCommand "check-xml-nits" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+    cp ${./scripts/check.py} check.py
+    cp ${./scripts/test_check.py} test_check.py
+    python3 test_check.py
+    python3 check.py --nits ${draft}/draft-seddon-httpbis-subsecond-freshness.xml
+    touch "$out"
+  '';
+  # idnits3 offline, so it runs in the sandbox; comments (the BCP 14
+  # non-breaking space) are allowed, warnings and errors are not. idnits
+  # needs a numbered name; offline it checks only the form, so the
+  # placeholder revision 99 stands in for the next one.
+  idnits =
+    let
+      numbered = import ./render.nix {
+        inherit pkgs src;
+        rev = "99";
+      };
+    in
+    pkgs.runCommand "check-idnits" { nativeBuildInputs = [ idnits ]; } ''
+      export HOME=$TMPDIR
+      idnits --offline --mode submission --no-progress --no-color --fail-on warnings \
+        ${numbered}/draft-seddon-httpbis-subsecond-freshness-99.xml
+      touch "$out"
+    '';
   format = pkgs.runCommand "check-nix-format" { nativeBuildInputs = [ pkgs.nixfmt ]; } ''
     nixfmt --check $(find ${nixFiles} -name '*.nix')
     touch "$out"

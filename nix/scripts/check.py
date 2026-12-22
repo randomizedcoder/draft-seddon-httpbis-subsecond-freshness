@@ -40,7 +40,48 @@ def references(root):
     assert re.search(r'^date: \d{4}-\d{2}-\d{2}$', draft, re.M), 'Explicit document date required'
 
 
+# Elements and attributes that RFC 7991 deprecates; idnits3 warns on each.
+DEPRECATED_ELEMENTS = {'c', 'facsimile', 'format', 'list', 'postamble', 'preamble', 'spanx', 'texttable', 'ttcol', 'vspace'}
+TITLE_ELEMENTS = {'figure', 'note', 'references', 'section', 'texttable', 'table'}
+
+
+def tidy(path):
+    """Clear what idnits3 comments on but the source cannot control."""
+    text = path.read_text(encoding='utf-8')
+    # kramdown-rfc writes an empty organization when the author has none.
+    text = re.sub(r'\s*<organization\s*(?:/>|>\s*</organization>)', '', text)
+    # Some reference abstracts from bibxml are indented with tabs.
+    text = text.replace('\t', ' ')
+    # Empty Markdown table cells arrive as a lone non-breaking space.
+    text = re.sub(r'(<t[dh]\b[^>]*>)\u00a0(</t[dh]>)', r'\1\2', text)
+    path.write_text(text, encoding='utf-8')
+
+
+def nits(path):
+    """A local stand-in for the idnits3 checks this draft has tripped."""
+    text = path.read_text(encoding='utf-8')
+    problems = []
+    for element in ET.parse(path).getroot().iter():
+        if element.tag in DEPRECATED_ELEMENTS:
+            problems.append(f'deprecated element <{element.tag}>')
+        if element.tag in TITLE_ELEMENTS and 'title' in element.attrib:
+            problems.append(f'deprecated title attribute on <{element.tag}>')
+        if element.tag == 'organization' and not (element.text or '').strip():
+            problems.append('empty <organization>')
+    if '\t' in text:
+        problems.append(f'{text.count(chr(9))} tabs')
+    # BCP 14's non-breaking space is the only non-ASCII character expected.
+    others = sorted({f'U+{ord(ch):04X}' for ch in text.replace('BCP\u00a014', 'BCP 14') if ord(ch) > 127})
+    if others:
+        problems.append('non-ASCII characters: ' + ', '.join(others))
+    assert not problems, f'{path.name}: ' + '; '.join(sorted(set(problems)))
+    print(f'{path.name}: no deprecated XML, tabs, empty organization or unexpected non-ASCII')
+
+
 def main():
+    if sys.argv[1] in ('--tidy', '--nits'):
+        (tidy if sys.argv[1] == '--tidy' else nits)(Path(sys.argv[2]))
+        return
     only_refs = '--references' in sys.argv
     root = Path(sys.argv[-1]).resolve()
     if '--site' in sys.argv:
